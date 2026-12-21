@@ -76,7 +76,7 @@
 \begin{tabularx}{\linewidth}{@{}l X r@{}}
 \textbf{B.S. Data Science \& Engineering} & \textbf{URJC} & \textit{2024 -- 2027} \\
 \multicolumn{3}{@{}l@{}}{\small \quad $\bullet$ \parbox[t]{0.93\linewidth}{\small Final year (expected graduation June 2027). Completed two academic years in one (2024--2025). Coursework: ML, Distributed Systems, Deep Learning, HPC, Statistical Inference.}} \\[5pt]
-\textbf{B.S. Telecommunications Engineering} & \textbf{UC3M} & \textit{2019 -- 2023} \\
+\textbf{B.S. Telecommunications Engineering} & \textbf{UC3M} & \textit{2020 -- 2023} \\
 \multicolumn{3}{@{}l@{}}{\small \quad $\bullet$ 120+ credits in Networking, Physics and Signal Processing. Transferred to specialize in Data Science.} \\[5pt]
 \textbf{Certificate of Advanced English (C2)} & Cambridge Assessment & \textit{2019}
 \end{tabularx}
@@ -100,9 +100,9 @@
 \end{joblong}
 
 \begin{joblong}{Stroke Risk Classification}{Python, Scikit-learn, TensorFlow, ANN}
-\item Trained an MLP on an imbalanced medical dataset, applying SMOTE and optimizing the decision threshold to minimize false negatives given the clinical cost of missed strokes.
-\item Selected AUC-ROC and F1 as evaluation metrics over accuracy; tuned architecture and hyperparameters accordingly.
-\item Benchmarked the MLP against a logistic regression baseline; the non-linear model improved recall on the stroke class while maintaining acceptable precision.
+\item Binary classification on an imbalanced clinical dataset (5,110 patients, $\sim$5\% positive), where a missed stroke costs far more than a false alarm: SMOTE for rebalancing, RFECV for feature selection, decision threshold moved explicitly.
+\item Final model was \textbf{logistic regression at 0.88 recall and 0.84 AUC}, reported on AUC-ROC and F1 rather than accuracy.
+\item Benchmarked an MLP on the same split; the linear model held the recall/precision trade-off better, so the extra capacity did not earn its place.
 \end{joblong}
 
 %----------------------------------------------------------------------------------------
@@ -120,7 +120,7 @@
 \end{jobshort}
 
 \vspace{6pt}
-\begin{jobshort}{Private Tutor --- Mathematics \& Physics}{Sep 2021 -- Present}
+\begin{jobshort}{Private Tutor --- Mathematics \& Physics}{Sep 2021 -- Jun 2026}
 \small Mentored high-school students over 5 years, achieving a \textbf{100\% pass rate} and helping 90\% of students improve by at least 3 grade points through personalized plans.
 \end{jobshort}
 

@@ -6,7 +6,7 @@
 - GitHub: https://github.com/gonzalo-cruz
 - LinkedIn: https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235
 - Portfolio: https://gonzalo-cruz.github.io/portfolio/
-- Availability: Open to junior data, ML and AI engineering roles from mid-2027
+- Availability: Open to junior data, ML/AI engineering and MLOps roles from mid-2027
 
 ## Summary
 
@@ -31,7 +31,7 @@ Started the association because project-driven learning didn't exist at the univ
 
 ### Mathematics & Physics Tutor — Self-employed
 
-Sep 2021 – present · Madrid, Spain
+Sep 2021 – Jun 2026 · Madrid, Spain
 
 Tutored high-school students through calculus, linear algebra, mechanics and electromagnetism, including Selectividad preparation.
 
@@ -62,13 +62,13 @@ Applied ML · Imbalanced classification · Feb 2025 – May 2025
 
 <https://github.com/gonzalo-cruz/Predictive-stroke-analysis>
 
-Binary classification of stroke risk on 5,110 patients at roughly 5% positive rate, where a false negative costs far more than a false positive.
+Binary classification of stroke risk on 5,110 patients at roughly 5% positive, where a false negative costs far more than a false positive. Logistic regression ended up the model worth shipping.
 
 - Optimised for recall over accuracy and moved the decision threshold explicitly, since the clinical cost of a missed stroke dominates the cost of a false alarm.
 - Rebalanced with SMOTE and selected features with RFECV rather than hand-picking.
-- Benchmarked an MLP against a logistic-regression baseline (0.88 recall, 0.84 AUC); kept AUC-ROC and F1 as the reported metrics.
+- Benchmarked an MLP on the same split; the linear model held the recall/precision trade-off better, so the extra capacity did not earn its place.
 
-Keywords: scikit-learn, TensorFlow, SMOTE, RFECV, SVM, imbalanced-learn
+Keywords: scikit-learn, TensorFlow, SMOTE, RFECV, logistic regression
 
 ### Real-Time Hashtag Trending
 
@@ -122,18 +122,19 @@ Churn prediction on 10,000 customers with Naive Bayes, AdaBoost and K-NN impleme
 
 Keywords: R, Naive Bayes, AdaBoost, K-NN, PCA, K-Means
 
-### Cross-Lingual Sentiment Study
+### Cross-Lingual Cultural Sentiment Study
 
-NLP Research · Sep 2026 – Jun 2027 · in progress
+NLP Research · Jun 2024 – May 2027 · phases 1–2 done
 
 <https://github.com/gonzalo-cruz>
 
-Ongoing study of cross-lingual sentiment transfer between Spanish and English with XLM-R, focused on evaluation rather than headline F1.
+Whether Chinese, Spanish and English communities express sentiment differently about the same tech products, and how much of any measured asymmetry is culture rather than model bias.
 
-- Building the evaluation harness first: per-language slices, label-distribution shifts and error analysis instead of a single aggregate score.
-- Fine-tuning on a 4GB-VRAM GPU, which forces explicit choices about batch size, gradient accumulation and fp16.
+- Fine-tuned XLM-R on Reddit corpora in all three languages — six tracked MLflow runs — with back-translations and per-language gold sets, so the analysis can attribute asymmetry to culture instead of to the model.
+- Pipeline is tested (56 tests green); the remaining work is the analysis phase: per-language slices and error analysis rather than one aggregate score.
+- Third research question is whether Chinese subword tokenisation distorts sentiment predictions.
 
-Keywords: XLM-R, PyTorch, Hugging Face, Evaluation, Multilingual NLP
+Keywords: XLM-R, PyTorch, Hugging Face, Polars, MLflow, Evaluation
 
 ### Final Degree Thesis — ANN over multimodal data
 
@@ -190,7 +191,7 @@ Coursework: Machine Learning, Distributed Systems, Deep Learning, HPC, Statistic
 
 ### B.S. Telecommunications Engineering — Universidad Carlos III de Madrid (UC3M)
 
-Sep 2019 – Jun 2023 · transferred
+Sep 2020 – Jun 2023 · transferred
 
 120+ credits in networking, physics and signal processing. Transferred to specialise in data science.
 

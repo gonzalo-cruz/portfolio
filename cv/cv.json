@@ -54,7 +54,7 @@
       "location": "Madrid, Spain",
       "url": "",
       "startDate": "2021-09",
-      "endDate": "",
+      "endDate": "2026-06",
       "summary": "Tutored high-school students through calculus, linear algebra, mechanics and electromagnetism, including Selectividad preparation.",
       "highlights": [
         "100% pass rate over five years; 90% of students improved by at least three grade points.",
@@ -89,19 +89,18 @@
     },
     {
       "name": "Stroke Risk Prediction",
-      "description": "Binary classification of stroke risk on 5,110 patients at roughly 5% positive rate, where a false negative costs far more than a false positive.",
+      "description": "Binary classification of stroke risk on 5,110 patients at roughly 5% positive, where a false negative costs far more than a false positive. Logistic regression ended up the model worth shipping.",
       "highlights": [
         "Optimised for recall over accuracy and moved the decision threshold explicitly, since the clinical cost of a missed stroke dominates the cost of a false alarm.",
         "Rebalanced with SMOTE and selected features with RFECV rather than hand-picking.",
-        "Benchmarked an MLP against a logistic-regression baseline (0.88 recall, 0.84 AUC); kept AUC-ROC and F1 as the reported metrics."
+        "Benchmarked an MLP on the same split; the linear model held the recall/precision trade-off better, so the extra capacity did not earn its place."
       ],
       "keywords": [
         "scikit-learn",
         "TensorFlow",
         "SMOTE",
         "RFECV",
-        "SVM",
-        "imbalanced-learn"
+        "logistic regression"
       ],
       "url": "https://github.com/gonzalo-cruz/Predictive-stroke-analysis",
       "startDate": "2025-02",
@@ -181,22 +180,24 @@
       "endDate": "2025-01"
     },
     {
-      "name": "Cross-Lingual Sentiment Study",
-      "description": "Ongoing study of cross-lingual sentiment transfer between Spanish and English with XLM-R, focused on evaluation rather than headline F1.",
+      "name": "Cross-Lingual Cultural Sentiment Study",
+      "description": "Whether Chinese, Spanish and English communities express sentiment differently about the same tech products, and how much of any measured asymmetry is culture rather than model bias.",
       "highlights": [
-        "Building the evaluation harness first: per-language slices, label-distribution shifts and error analysis instead of a single aggregate score.",
-        "Fine-tuning on a 4GB-VRAM GPU, which forces explicit choices about batch size, gradient accumulation and fp16."
+        "Fine-tuned XLM-R on Reddit corpora in all three languages — six tracked MLflow runs — with back-translations and per-language gold sets, so the analysis can attribute asymmetry to culture instead of to the model.",
+        "Pipeline is tested (56 tests green); the remaining work is the analysis phase: per-language slices and error analysis rather than one aggregate score.",
+        "Third research question is whether Chinese subword tokenisation distorts sentiment predictions."
       ],
       "keywords": [
         "XLM-R",
         "PyTorch",
         "Hugging Face",
-        "Evaluation",
-        "Multilingual NLP"
+        "Polars",
+        "MLflow",
+        "Evaluation"
       ],
       "url": "https://github.com/gonzalo-cruz",
-      "startDate": "2026-09",
-      "endDate": "2027-06"
+      "startDate": "2024-06",
+      "endDate": "2027-05"
     },
     {
       "name": "Final Degree Thesis — ANN over multimodal data",
@@ -281,7 +282,7 @@
       "url": "https://www.uc3m.es/",
       "area": "Telecommunications Engineering",
       "studyType": "B.S.",
-      "startDate": "2019-09",
+      "startDate": "2020-09",
       "endDate": "2023-06",
       "courses": []
     }
@@ -376,7 +377,7 @@
     "canonical": "cv.toml",
     "updated": "2026-10-21",
     "version": "1.1",
-    "availability": "Open to junior data, ML and AI engineering roles from mid-2027",
+    "availability": "Open to junior data, ML/AI engineering and MLOps roles from mid-2027",
     "generatedBy": "build_cv.py",
     "humanReadable": "https://gonzalo-cruz.github.io/portfolio/cv/",
     "markdown": "https://gonzalo-cruz.github.io/portfolio/CV.md",

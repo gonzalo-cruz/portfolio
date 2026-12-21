@@ -32,7 +32,7 @@ url = "https://gonzalo-cruz.github.io/portfolio/"
 city = "Madrid"
 country = "Spain"
 country_code = "ES"
-availability = "Open to junior data, ML and AI engineering roles from mid-2027"
+availability = "Open to junior data, ML/AI engineering and MLOps roles from mid-2027"
 tagline = """Final-year Data Science & Engineering student at URJC, interning on Repsol's data team. Pipelines, models, and the evaluation that keeps them honest."""
 summary = """Final-year Data Science & Engineering student at URJC (graduating June 2027), currently on Repsol's Data Intelligence Platform team. Builds data systems end to end: orchestration, streaming, and models that hold up on real data. Founder of Asociación Datalab. Three years of Telecommunications Engineering at UC3M before switching to data."""
 
@@ -95,7 +95,7 @@ name = "Self-employed"
 position = "Mathematics & Physics Tutor"
 location = "Madrid, Spain"
 start = "2021-09"
-end = ""
+end = "2026-06"
 url = ""
 tags = ["Teaching · 5 yrs"]
 tracks = []
@@ -145,9 +145,9 @@ end = "2025-05"
 url = "https://github.com/gonzalo-cruz/Predictive-stroke-analysis"
 tier = "primary"
 tracks = ["ml"]
-hook = "0.88 recall / 0.84 AUC on a 5% positive class — optimised for missed strokes, not accuracy"
-keywords = ["scikit-learn", "TensorFlow", "SMOTE", "RFECV", "SVM", "imbalanced-learn"]
-summary = """Binary classification of stroke risk on 5,110 patients at roughly 5% positive rate, where a false negative costs far more than a false positive."""
+hook = "0.88 recall / 0.84 AUC from logistic regression — tuned for missed strokes, not accuracy"
+keywords = ["scikit-learn", "TensorFlow", "SMOTE", "RFECV", "logistic regression"]
+summary = """Binary classification of stroke risk on 5,110 patients at roughly 5% positive, where a false negative costs far more than a false positive. Logistic regression ended up the model worth shipping."""
 
 [[projects.highlights]]
 text = "Optimised for recall over accuracy and moved the decision threshold explicitly, since the clinical cost of a missed stroke dominates the cost of a false alarm."
@@ -156,7 +156,7 @@ text = "Optimised for recall over accuracy and moved the decision threshold expl
 text = "Rebalanced with SMOTE and selected features with RFECV rather than hand-picking."
 
 [[projects.highlights]]
-text = "Benchmarked an MLP against a logistic-regression baseline (0.88 recall, 0.84 AUC); kept AUC-ROC and F1 as the reported metrics."
+text = "Benchmarked an MLP on the same split; the linear model held the recall/precision trade-off better, so the extra capacity did not earn its place."
 
 [[projects]]
 name = "Real-Time Hashtag Trending"
@@ -231,23 +231,26 @@ text = "Reimplemented each algorithm from its mathematical definition to check u
 text = "The from-scratch Naive Bayes reached 34.55% recall against the library's 23.24% — the gap came from how smoothing was handled on rare categories."
 
 [[projects]]
-name = "Cross-Lingual Sentiment Study"
+name = "Cross-Lingual Cultural Sentiment Study"
 kind = "NLP Research"
-start = "2026-09"
-end = "2027-06"
+start = "2024-06"
+end = "2027-05"
 url = "https://github.com/gonzalo-cruz"
 tier = "primary"
 tracks = ["ai", "ml"]
-status = "in progress"
-hook = "XLM-R across Spanish and English — measuring where multilingual transfer actually degrades"
-keywords = ["XLM-R", "PyTorch", "Hugging Face", "Evaluation", "Multilingual NLP"]
-summary = """Ongoing study of cross-lingual sentiment transfer between Spanish and English with XLM-R, focused on evaluation rather than headline F1."""
+status = "phases 1–2 done"
+hook = "XLM-R on Chinese, Spanish and English — separating cultural difference from model bias"
+keywords = ["XLM-R", "PyTorch", "Hugging Face", "Polars", "MLflow", "Evaluation"]
+summary = """Whether Chinese, Spanish and English communities express sentiment differently about the same tech products, and how much of any measured asymmetry is culture rather than model bias."""
 
 [[projects.highlights]]
-text = "Building the evaluation harness first: per-language slices, label-distribution shifts and error analysis instead of a single aggregate score."
+text = "Fine-tuned XLM-R on Reddit corpora in all three languages — six tracked MLflow runs — with back-translations and per-language gold sets, so the analysis can attribute asymmetry to culture instead of to the model."
 
 [[projects.highlights]]
-text = "Fine-tuning on a 4GB-VRAM GPU, which forces explicit choices about batch size, gradient accumulation and fp16."
+text = "Pipeline is tested (56 tests green); the remaining work is the analysis phase: per-language slices and error analysis rather than one aggregate score."
+
+[[projects.highlights]]
+text = "Third research question is whether Chinese subword tokenisation distorts sentiment predictions."
 
 [[projects]]
 name = "Final Degree Thesis — ANN over multimodal data"
@@ -322,7 +325,7 @@ institution = "Universidad Carlos III de Madrid (UC3M)"
 area = "Telecommunications Engineering"
 study_type = "B.S."
 location = "Madrid, Spain"
-start = "2019-09"
+start = "2020-09"
 end = "2023-06"
 status = "transferred"
 url = "https://www.uc3m.es/"

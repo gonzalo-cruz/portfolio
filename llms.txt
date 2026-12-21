@@ -38,6 +38,6 @@ typeset by hand and may lag by a revision.
 
 ## Notes
 
-- Availability: junior data, ML and AI engineering roles from mid-2027; EU citizen, no sponsorship needed.
+- Availability: junior data, ML/AI engineering and MLOps roles from mid-2027; EU citizen, no sponsorship needed.
 - Languages: Spanish (native), English (C2), German (B1), Chinese (HSK3).
 - Content licence: prose and figures are mine; quote with attribution.
