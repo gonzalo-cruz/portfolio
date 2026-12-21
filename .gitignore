@@ -25,3 +25,6 @@ venv/
 Thumbs.db
 *.swp
 *~
+
+# Hallmark design run (screenshots, before record, log)
+.hallmark/

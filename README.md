@@ -7,6 +7,9 @@ Live at: **https://gonzalo-cruz.github.io/portfolio/**
 ## Contents
 
 - `index.html` — single-file portfolio site (vanilla HTML/CSS/JS)
+- `css/` — `styles.css` (Specimen layout and components), `tokens.css` (light and dark tokens), `base.css` (Hallmark base)
+- `js/` — theme toggle, nav, scroll progress, reveal, project filter, email copy
+- `images/control-tower/` — product captures of the Control Tower, copied from its repo
 - `cv/` — interactive CV with an index, expandable detail per entry, and a print stylesheet
 - `CV.pdf` — up-to-date curriculum vitae (one page, the submission artifact)
 - `CV.md` — machine-readable CV for agents

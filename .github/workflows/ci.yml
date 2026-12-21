@@ -23,4 +23,4 @@ jobs:
         run: python build_cv.py --check
 
       - name: Verify the site assets are present
-        run: test -f index.html && test -f css/styles.css && test -f js/main.js && test -f cv/index.html && test -f cv/cv.json && test -f CV.md && test -f llms.txt
+        run: test -f index.html && test -f css/styles.css && test -f css/tokens.css && test -f css/base.css && test -f js/main.js && test -f cv/index.html && test -f cv/cv.json && test -f CV.md && test -f llms.txt
