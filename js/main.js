@@ -266,7 +266,6 @@
       btn.classList.add("active");
 
       const filter = btn.dataset.filter;
-      let visibleIndex = 1;
       projectRows.forEach((row) => {
         const categories = (row.dataset.cat || "").split(" ");
         const show = filter === "all" || categories.includes(filter);
@@ -275,12 +274,6 @@
           row.classList.remove("is-open");
           const trigger = row.querySelector(".project-trigger");
           if (trigger) trigger.setAttribute("aria-expanded", "false");
-        } else {
-          const numEl = row.querySelector(".project-num");
-          if (numEl) {
-            numEl.textContent = String(visibleIndex).padStart(2, "0");
-            visibleIndex += 1;
-          }
         }
       });
     });
