@@ -7,9 +7,10 @@ Live at: **https://gonzalo-cruz.github.io/portfolio/**
 ## Contents
 
 - `index.html` — single-file portfolio site (vanilla HTML/CSS/JS)
-- `css/` — `styles.css` (Specimen layout and components), `tokens.css` (light and dark tokens), `base.css` (Hallmark base)
-- `js/` — theme toggle, nav, scroll progress, reveal, project filter, email copy
+- `css/` — `tokens.css` (light/dark tokens), `base.css` (reset & typography base), `styles.css` (layout, interactive project stage, accordion index & lightbox)
+- `js/` — theme toggle, nav, scroll progress, reveal, interactive project stage, lightbox, project filter & accordion, email copy
 - `images/control-tower/` — product captures of the Control Tower, copied from its repo
+- `images/clinical-doc-intelligence/` — captures of the live Clinical Document Intelligence workbench (desktop and phone) and its Benchmark 1.0 leaderboard
 - `cv/` — interactive CV with an index, expandable detail per entry, and a print stylesheet
 - `CV.pdf` — up-to-date curriculum vitae (one page, the submission artifact)
 - `CV.md` — machine-readable CV for agents
