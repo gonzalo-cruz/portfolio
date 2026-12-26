@@ -693,10 +693,21 @@
   position: relative;
   height: var(--dial-h);
   flex-shrink: 0;
-  overflow: hidden;
+  overflow: visible;
   cursor: grab;
   touch-action: none;
   user-select: none;
+}
+
+.dial-wheel-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dial-wheel-clip .dial-stop-btn {
+  pointer-events: auto;
 }
 
 .dial-zone:active {
