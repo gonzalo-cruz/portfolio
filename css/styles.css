@@ -706,7 +706,7 @@
 /* 12 o'clock precision acid-yellow index needle */
 .dial-needle {
   position: absolute;
-  top: 44px;
+  top: 54px;
   left: 50%;
   width: 1.5px;
   height: 22px;
@@ -728,103 +728,53 @@
   background: var(--acid);
 }
 
-/* ── Benji.org-inspired Ledge Buddy sitting on the dial arc ── */
+/* ── Articulated Ledge Buddy on the dial rim ── */
 .buddy-btn {
   position: absolute;
-  top: 18px;
-  left: calc(50% - 76px);
-  width: 44px;
-  height: 56px;
+  top: 28px;
+  left: calc(50% - 82px);
+  width: 64px;
+  height: 68px;
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
   z-index: 18;
-  transform-origin: 50% 78%;
-  transition: transform 320ms var(--spring);
-}
-
-.buddy-btn.lean-left {
-  transform: rotate(-11deg);
-}
-
-.buddy-btn.lean-right {
-  transform: rotate(11deg);
-}
-
-.buddy-btn.is-hopping {
-  animation: buddyHop 420ms var(--spring);
-}
-
-@keyframes buddyHop {
-  0% { transform: translateY(0) scale(1); }
-  40% { transform: translateY(-10px) rotate(-6deg) scale(1.04); }
-  100% { transform: translateY(0) scale(1); }
 }
 
 .buddy-svg {
-  width: 44px;
-  height: 56px;
+  width: 64px;
+  height: 68px;
   overflow: visible;
-}
-
-.buddy-leg-l {
-  transform-origin: 22px 35px;
-  animation: swingL 2.8s ease-in-out infinite;
-}
-
-.buddy-leg-r {
-  transform-origin: 25px 35px;
-  animation: swingR 2.8s ease-in-out infinite;
-}
-
-@keyframes swingL {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(9deg); }
-}
-
-@keyframes swingR {
-  0%, 100% { transform: rotate(8deg); }
-  50% { transform: rotate(-7deg); }
-}
-
-.buddy-eye {
-  transform-origin: 21px 15px;
-  animation: buddyBlink 5.2s infinite;
-}
-
-@keyframes buddyBlink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  97% { transform: scaleY(0.1); }
 }
 
 .buddy-bubble {
   position: absolute;
-  bottom: 50px;
+  bottom: 72px;
   left: 50%;
-  transform: translateX(-50%) translateY(4px);
+  transform: translateX(-50%) translateY(6px) scale(0.94);
   background: var(--acid);
   color: var(--acid-ink);
   font-size: 0.72rem;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms var(--ease), transform 220ms var(--spring);
+  transition: opacity 200ms var(--ease), transform 260ms var(--spring);
 }
 
 .buddy-bubble.is-shown {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 /* The giant rotating precision wheel */
 .dial-wheel {
   position: absolute;
   left: 50%;
-  top: 70px;
+  top: 80px;
   width: 960px;
   height: 960px;
   margin-left: -480px;
@@ -1005,9 +955,9 @@
   }
 
   .buddy-btn {
-    top: 10px;
-    left: calc(50% - 62px);
-    transform: scale(0.86);
+    top: 6px;
+    left: calc(50% - 72px);
+    transform: scale(0.84);
   }
 
   .project-trigger {

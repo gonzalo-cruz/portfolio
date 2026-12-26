@@ -531,24 +531,25 @@
     <nav class="dial-zone" id="dialZone" aria-label="Portfolio dial navigation">
         <div class="dial-needle" aria-hidden="true"></div>
 
-        <!-- Tiny hand-drawn ledge buddy sitting on the dial rim -->
-        <button class="buddy-btn" id="buddyBtn" type="button" aria-label="Say hi to the character sitting on the dial">
-            <span class="buddy-bubble" id="buddyBubble" aria-hidden="true">hey</span>
-            <svg class="buddy-svg" viewBox="0 0 44 56" fill="none" stroke="#f5f4ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <!-- Head & hair -->
-                <circle cx="20" cy="14" r="5.5" />
-                <path d="M15.2 12.2 C16.5 8.2, 23.5 8.2, 25 12" />
-                <circle class="buddy-eye" cx="18.2" cy="14" r="0.8" fill="#f5f4ee" stroke="none" />
-                <!-- Torso sitting upright -->
-                <path d="M20 19.5 L20 34.5" />
-                <!-- Arms resting on the arc edge -->
-                <path d="M20 23.5 L24 30 L27 34" />
-                <!-- Dangling legs swinging gently -->
-                <g class="buddy-leg-l">
-                    <path d="M20 34.5 L28 35.5 L30.5 46 L34.5 46.5" />
+        <!-- Articulated hand-drawn character on the dial rim (runs when spinning, sits when idle) -->
+        <button class="buddy-btn" id="buddyBtn" type="button" aria-label="Interactive character on the dial">
+            <span class="buddy-bubble" id="buddyBubble" aria-hidden="true"></span>
+            <svg class="buddy-svg" id="buddySvg" viewBox="0 0 64 68" fill="none" stroke="#f5f4ee" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g id="buddyDust" opacity="0">
+                    <circle id="dust1" cx="18" cy="54" r="1.4" fill="#e6ff4c" stroke="none" />
+                    <circle id="dust2" cx="12" cy="52" r="1.0" fill="#f5f4ee" stroke="none" />
                 </g>
-                <g class="buddy-leg-r">
-                    <path d="M20 34.5 L25.5 37 L26.5 47.5 L30.5 48.2" />
+                <g id="buddyRig">
+                    <path id="bLegBack" d="" stroke="rgba(245,244,238,0.68)" />
+                    <path id="bArmBack" d="" stroke="rgba(245,244,238,0.68)" />
+                    <path id="bTorso" d="" />
+                    <g id="bHeadGroup">
+                        <circle id="bHead" cx="0" cy="0" r="5.4" fill="#002fa7" />
+                        <path id="bHair" d="M-4.6 -1.8 C-3.2 -6.2, 3.6 -6.2, 4.9 -2.1" />
+                        <ellipse id="bEye" cx="2.1" cy="-0.3" rx="0.85" ry="0.95" fill="#f5f4ee" stroke="none" />
+                    </g>
+                    <path id="bLegFront" d="" />
+                    <path id="bArmFront" d="" />
                 </g>
             </svg>
         </button>

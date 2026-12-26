@@ -20,7 +20,7 @@
 
   --container-max: 1120px;
   --gutter: clamp(1.25rem, 4.5vw, 3.5rem);
-  --dial-h: 214px;
+  --dial-h: 224px;
 
   --spring: cubic-bezier(0.22, 1.15, 0.36, 1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
