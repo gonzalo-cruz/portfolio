@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,16 +12,14 @@
     <meta name="twitter:title"       content="Gonzalo Cruz — Data &amp; AI Engineer">
     <meta name="twitter:description" content="Data &amp; AI engineer building production pipelines, retrieval systems, and evaluation harnesses.">
     <meta name="description"         content="Portfolio of Gonzalo Cruz, Data Intelligence Platform intern at Repsol and final-year Data Science &amp; Engineering student in Madrid.">
-    <meta name="theme-color"         content="#0b3bf0">
-    <meta name="color-scheme"        content="light dark">
+    <meta name="theme-color"         content="#002fa7">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate" type="text/markdown" href="CV.md" title="CV as Markdown">
     <link rel="alternate" type="application/json" href="cv/cv.json" title="CV as JSON Resume">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=60">
-    <script>document.documentElement.classList.add('js-ready');</script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,30..80,400..600;1,9..144,30..80,400..500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=70">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,828 +57,528 @@
 </head>
 <body>
 
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="masthead">
-    <div class="container masthead-bar">
-        <a href="#top" class="masthead-name">gonzalo cruz</a>
-        <div class="masthead-body" id="railBody">
-            <nav class="masthead-nav" id="mastheadNav" aria-label="Sections">
-                <a href="#about"      data-nav="about">About</a>
-                <a href="#projects"   data-nav="projects">Work</a>
-                <a href="#curriculum" data-nav="curriculum">Experience</a>
-                <a href="#stack"      data-nav="stack">Stack</a>
-                <a href="#now"        data-nav="now">Now</a>
-                <a href="#contact"    data-nav="contact">Contact</a>
-            </nav>
+<div class="shell">
+
+    <header class="topbar">
+        <button class="topbar-brand is-hidden" id="topbarBrand" type="button">Gonzalo Cruz</button>
+        <div class="topbar-links">
+            <a href="CV.pdf" download>CV</a>
+            <a class="topbar-hide-sm" href="cv/">Interactive CV</a>
+            <a href="https://github.com/gonzalo-cruz" target="_blank" rel="noopener">GitHub</a>
+            <button type="button" data-copy-email="gonza.c.gomez03@gmail.com">Email</button>
+            <button type="button" id="soundBtn">Sound on</button>
         </div>
-        <div class="masthead-controls">
-            <button class="btn-icon" id="themeBtn" type="button" aria-label="Toggle light or dark theme">☼ light</button>
-            <button class="nav-menu-btn" id="navMenuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">menu</button>
-        </div>
-    </div>
-</header>
+    </header>
 
-<main id="main">
+    <main class="stage-main" id="main">
 
-    <!-- ── Hero ── -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="container">
-            <div class="hero-meta">
-                <span>Madrid, ES</span>
-                <span class="hero-meta-sep" aria-hidden="true">/</span>
-                <span>Data Intelligence Platform · Repsol</span>
-                <span class="hero-meta-sep" aria-hidden="true">/</span>
-                <span>B.S. Data Science &amp; Eng · URJC ’27</span>
-            </div>
-
-            <h1 class="hero-title" id="hero-title">Gonzalo Cruz</h1>
-
-            <div class="hero-foot">
-                <p class="hero-lede">
-                    <strong>Data &amp; AI engineer.</strong> I build the pipelines, retrieval systems, and evaluation harnesses that keep machine learning honest in production.
-                </p>
-                <div class="hero-actions">
-                    <div class="hero-buttons">
-                        <a href="CV.pdf" download class="btn btn--primary">Download CV</a>
-                        <a href="cv/" class="btn">Interactive CV</a>
-                    </div>
-                    <div class="hero-links">
-                        <a href="https://github.com/gonzalo-cruz" target="_blank" rel="noopener">GitHub ↗</a>
-                        <a href="https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235" target="_blank" rel="noopener">LinkedIn ↗</a>
-                        <a href="mailto:gonza.c.gomez03@gmail.com">Email ↗</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── About ── -->
-    <section class="section" id="about" aria-labelledby="about-title">
-        <div class="container">
-            <div class="section-head reveal">
-                <h2 id="about-title">About</h2>
-            </div>
-
-            <div class="about-grid reveal">
+        <!-- 01: About -->
+        <section class="panel is-active" data-stop="about" data-label="About" aria-labelledby="hero-title">
+            <h1 class="hero-name" id="hero-title">Gonzalo Cruz</h1>
+            <div class="about-grid">
                 <div class="about-prose">
-                    <p>Machine learning is mostly plumbing, and the model is rarely the hard part. What decides whether a system survives is whether the data arrives on time, whether the pipeline holds at 3am, and whether the model knows when to abstain.</p>
-                    <p>Right now that means evaluating clinical extraction systems with conformal risk control, keeping a supply-chain optimizer honest about its constraints, and building retrieval that cites its evidence. At Repsol I work on the Data Intelligence Platform team; at URJC I am finishing a Data Science &amp; Engineering degree, with a thesis on approximate nearest-neighbour search over multimodal data on top of PDASC.</p>
-                    <p>I got here through three years of telecommunications engineering at UC3M, which taught me to read the math instead of memorizing APIs. I founded Datalab, the first data science student association at URJC, because project-driven engineering communities did not exist on campus yet.</p>
+                    <p>Machine learning is mostly plumbing, and the model is rarely the hard part. I build the pipelines, retrieval systems, and evaluation harnesses that keep systems <em>honest when they break</em>.</p>
+                    <p>At Repsol I intern on the Data Intelligence Platform team; at URJC I am finishing Data Science &amp; Engineering (two academic years completed in one, thesis on multimodal ANN search over PDASC). Before that, three years of telecommunications engineering at UC3M and founding Datalab, URJC’s first data science association.</p>
                 </div>
-
-                <figure class="pullquote">
-                    <blockquote>
-                        <p>The model is the demo. The pipeline is the product.</p>
-                    </blockquote>
-                    <figcaption>Engineering principle</figcaption>
-                </figure>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Work / Projects ── -->
-    <section class="section" id="projects" aria-labelledby="projects-title">
-        <div class="container">
-            <div class="section-head reveal">
-                <h2 id="projects-title">Selected work</h2>
-                <p class="section-lead">Two flagship systems with interactive captures, followed by the complete index.</p>
-            </div>
-
-            <div class="selected-list">
-
-                <!-- Selected: Clinical Document Intelligence -->
-                <article class="showcase reveal" aria-labelledby="case-cdi">
-                    <div class="showcase-info">
-                        <p class="showcase-eyebrow">Clinical AI · FHIR R4 · Conformal Risk Control</p>
-                        <h3 class="showcase-title" id="case-cdi">Clinical Document Intelligence</h3>
-                        <p class="showcase-desc">Turns Spanish and English hospital discharge summaries and clinical case reports into validated FHIR R4 resources with official CIE-10-ES codes. Verbatim evidence spans, hybrid BM25 + dense + LLM coding, and Mondrian conformal risk control route uncertain fields to a human reviewer behind a live FastAPI workbench on Azure.</p>
-
-                        <div class="showcase-metrics">
-                            <div>
-                                <p class="metric-val">40.8%</p>
-                                <p class="metric-label">CodiEsp dev exact F1 (up from 20.0% in V1)</p>
-                            </div>
-                            <div>
-                                <p class="metric-val">91.43%</p>
-                                <p class="metric-label">Coverage at α = 0.10 (71.6% review rate)</p>
-                            </div>
-                        </div>
-
-                        <ul class="chip-list" aria-label="Clinical Document Intelligence stack">
-                            <li class="chip">Python</li>
-                            <li class="chip">FastAPI</li>
-                            <li class="chip">FHIR R4</li>
-                            <li class="chip">CIE-10-ES</li>
-                            <li class="chip">ONNX</li>
-                            <li class="chip">MLflow</li>
-                            <li class="chip">Terraform</li>
-                            <li class="chip">Azure</li>
-                        </ul>
-
-                        <div class="showcase-actions">
-                            <a class="btn btn--accent" href="https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/" target="_blank" rel="noopener">Open live demo ↗</a>
-                            <a class="text-link" href="https://github.com/gonzalo-cruz/clinical-doc-intelligence" target="_blank" rel="noopener">GitHub</a>
-                            <a class="text-link" href="https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/paper/paper.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
-                            <a class="text-link" href="https://gonzalo-cruz.github.io/clinical-doc-intelligence/" target="_blank" rel="noopener">Benchmark</a>
-                        </div>
-                    </div>
-
-                    <div class="stage" data-stage data-project="Clinical Document Intelligence" data-active-index="0">
-                        <div class="stage-frame">
-                            <div class="stage-bar">
-                                <span class="stage-status">Conformal Review Workbench</span>
-                                <button class="stage-expand" type="button" aria-label="Inspect capture full screen">Expand ⤢</button>
-                            </div>
-                            <div class="stage-viewport" title="Click to expand">
-                                <div class="stage-slide is-active" data-label="Conformal Review Workbench" data-caption="Replay mode on 250 real CodiEsp case reports: 93 extracted fields, 51 auto-accepted, 42 queued for human review.">
-                                    <img src="images/clinical-doc-intelligence/workbench.png" width="1440" height="900" loading="eager" decoding="async" alt="Clinical Document Intelligence workbench: V2 versus V1 ledger beside a four-stage pipeline and review queue.">
-                                </div>
-                                <div class="stage-slide stage-slide--phone" data-label="Mobile Replay (390px)" data-caption="The same conformal review workbench at phone width in deterministic replay mode with zero API keys.">
-                                    <img src="images/clinical-doc-intelligence/workbench-phone.png" width="390" height="844" loading="lazy" decoding="async" alt="Clinical Document Intelligence workbench at mobile 390px width.">
-                                </div>
-                                <div class="stage-slide" data-label="Benchmark 1.0 Leaderboard" data-caption="Mondrian review policy cuts degraded critical miss from 36.1% to 16.0% at 33.6% review volume.">
-                                    <img src="images/clinical-doc-intelligence/leaderboard.png" width="1440" height="900" loading="lazy" decoding="async" alt="CDI Benchmark 1.0 leaderboard showing Mondrian conformal review policy metrics.">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="stage-controls">
-                            <div class="stage-tabs" role="tablist" aria-label="Clinical Document Intelligence views">
-                                <button class="stage-tab is-active" type="button" role="tab" aria-selected="true">Workbench</button>
-                                <button class="stage-tab" type="button" role="tab" aria-selected="false">Mobile</button>
-                                <button class="stage-tab" type="button" role="tab" aria-selected="false">Benchmark</button>
-                            </div>
-                        </div>
-                        <p class="stage-caption">Replay mode on 250 real CodiEsp case reports: 93 extracted fields, 51 auto-accepted, 42 queued for human review.</p>
-                    </div>
-                </article>
-
-                <!-- Selected: Control Tower -->
-                <article class="showcase reveal" aria-labelledby="case-control-tower">
-                    <div class="showcase-info">
-                        <p class="showcase-eyebrow">Data Engineering · Optimization · LLM Systems</p>
-                        <h3 class="showcase-title" id="case-control-tower">Iberian Supply Chain Disruption Control Tower</h3>
-                        <p class="showcase-desc">Closed-loop control tower for simulated B2B disruptions across the Iberian Peninsula. Public telemetry feeds trigger a 72-hour cascade; an OR-Tools MILP exposes binding bottlenecks and shadow prices, and a LangGraph legal RAG loop proves Force Majeure waivers by solver ROI before an operator approves an atomic ERP diff.</p>
-
-                        <div class="showcase-metrics">
-                            <div>
-                                <p class="metric-val">15 / 15</p>
-                                <p class="metric-label">Golden incidents pass all ten eval gates</p>
-                            </div>
-                            <div>
-                                <p class="metric-val">6 / 6</p>
-                                <p class="metric-label">Injected chaos faults caught (CH-01 to CH-06)</p>
-                            </div>
-                        </div>
-
-                        <ul class="chip-list" aria-label="Control Tower stack">
-                            <li class="chip">Python</li>
-                            <li class="chip">OR-Tools</li>
-                            <li class="chip">LangGraph</li>
-                            <li class="chip">Delta Lake</li>
-                            <li class="chip">DuckDB</li>
-                            <li class="chip">PostgreSQL</li>
-                            <li class="chip">FastAPI</li>
-                            <li class="chip">dbt</li>
-                        </ul>
-
-                        <div class="showcase-actions">
-                            <a class="btn btn--primary" href="https://github.com/gonzalo-cruz/control-tower" target="_blank" rel="noopener">View on GitHub ↗</a>
-                        </div>
-                    </div>
-
-                    <div class="stage" data-stage data-project="Iberian Supply Chain Control Tower" data-active-index="0">
-                        <div class="stage-frame">
-                            <div class="stage-bar">
-                                <span class="stage-status">2.5D Operations Theatre</span>
-                                <button class="stage-expand" type="button" aria-label="Inspect capture full screen">Expand ⤢</button>
-                            </div>
-                            <div class="stage-viewport" title="Click to expand">
-                                <div class="stage-slide is-active" data-label="2.5D Operations Theatre" data-caption="v2 18-hub Spain + Portugal digital twin with maritime sea-lanes, proactive Watchdog, and live pipeline graph in Replay mode (€0.00).">
-                                    <img src="images/control-tower/theatre-baseline.png" width="1440" height="900" loading="lazy" decoding="async" alt="Iberia Control Tower v2 2.5D Operations Theatre across 18 Spain and Portugal hubs with maritime sea-lanes and pipeline graph.">
-                                </div>
-                                <div class="stage-slide" data-label="2×2 Ghost-vs-Fork Matrix" data-caption="Counterfactual matrix comparing unmitigated 72h cascade (€184,200 exposure) against baseline MILP, constraint fork, and Force Majeure unlock with zero SQL or RAG re-runs.">
-                                    <img src="images/control-tower/fork-spatial-diff.png" width="1440" height="900" loading="lazy" decoding="async" alt="Control Tower v2 2x2 Ghost-vs-Fork Counterfactual Matrix comparing Sin Accion against baseline MILP and unlock forks.">
-                                </div>
-                                <div class="stage-slide" data-label="Chaos Forensics" data-caption="Forensics Workbench showing all six injected chaos faults caught (CH-01 to CH-06) with SHA-256 snapshot fallback evidence.">
-                                    <img src="images/control-tower/workbench-chaos.png" width="1440" height="900" loading="lazy" decoding="async" alt="Forensics Workbench showing the six-card chaos matrix passing CH-01 to CH-06.">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="stage-controls">
-                            <div class="stage-tabs" role="tablist" aria-label="Control Tower views">
-                                <button class="stage-tab is-active" type="button" role="tab" aria-selected="true">Operations</button>
-                                <button class="stage-tab" type="button" role="tab" aria-selected="false">Ghost vs Fork</button>
-                                <button class="stage-tab" type="button" role="tab" aria-selected="false">Chaos Matrix</button>
-                            </div>
-                        </div>
-                        <p class="stage-caption">v2 18-hub Spain + Portugal digital twin with maritime sea-lanes, proactive Watchdog, and live pipeline graph in Replay mode (€0.00).</p>
-                    </div>
-                </article>
-
-            </div>
-
-            <!-- Complete Project Index (including Selected + AI as a category) -->
-            <div class="index-wrap reveal">
-                <div class="index-head">
-                    <div>
-                        <h3 class="index-title">All projects</h3>
-                        <p class="index-sub">Click any row to inspect architecture, stack, and links.</p>
-                    </div>
-                    <div class="project-filter" role="group" aria-label="Filter projects by category">
-                        <button class="filter-btn active" type="button" data-filter="all">All <span class="count">12</span></button>
-                        <button class="filter-btn" type="button" data-filter="ai">AI <span class="count">3</span></button>
-                        <button class="filter-btn" type="button" data-filter="engineering">Engineering <span class="count">5</span></button>
-                        <button class="filter-btn" type="button" data-filter="ml">ML <span class="count">5</span></button>
-                        <button class="filter-btn" type="button" data-filter="statistics">Statistics <span class="count">3</span></button>
+                <div class="about-side">
+                    <p class="about-facts">Repsol Data Intelligence<br>URJC · Graduating June 2027<br>Madrid, Spain</p>
+                    <div class="inline-links">
+                        <a class="link-primary" href="CV.pdf" download>Download CV</a>
+                        <a href="cv/">Interactive CV</a>
+                        <a href="https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235" target="_blank" rel="noopener">LinkedIn</a>
                     </div>
                 </div>
-
-                <div class="project-index">
-
-                    <article class="project-row" data-cat="ai ml">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Clinical Document Intelligence</span>
-                                <span class="status-tag">Selected</span>
-                            </span>
-                            <span class="project-row-hook">Validated FHIR R4 + CIE-10-ES extraction with Mondrian conformal risk control.</span>
-                            <span class="project-cat-label">AI · Clinical</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Turns Spanish and English hospital discharge summaries into validated FHIR R4 resources with official CIE-10-ES codes. Hybrid BM25 + dense + LLM coding and conformal abstention hit 40.8% CodiEsp exact F1 and 91.43% coverage at α = 0.10 behind a live Azure workbench.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">Python</li>
-                                            <li class="chip">FastAPI</li>
-                                            <li class="chip">FHIR R4</li>
-                                            <li class="chip">ONNX</li>
-                                            <li class="chip">Azure</li>
-                                        </ul>
-                                        <div class="drawer-links">
-                                            <a class="text-link" href="https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/" target="_blank" rel="noopener">Live demo ↗</a>
-                                            <a class="text-link" href="https://github.com/gonzalo-cruz/clinical-doc-intelligence" target="_blank" rel="noopener">GitHub ↗</a>
-                                            <a class="text-link" href="#case-cdi">Jump to showcase ↑</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="ai engineering">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Iberian Supply Chain Control Tower</span>
-                                <span class="status-tag">Selected</span>
-                            </span>
-                            <span class="project-row-hook">Closed-loop OR-Tools MILP + LangGraph legal RAG over a Delta Lakehouse.</span>
-                            <span class="project-cat-label">AI · Engineering</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Closed-loop B2B disruption control tower across the Iberian Peninsula. Public telemetry triggers a 72-hour cascade; OR-Tools exposes binding bottlenecks and shadow prices, and LangGraph proves Force Majeure waivers by solver ROI. 15/15 golden gates and 6/6 chaos faults caught.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">OR-Tools</li>
-                                            <li class="chip">LangGraph</li>
-                                            <li class="chip">Delta Lake</li>
-                                            <li class="chip">DuckDB</li>
-                                            <li class="chip">FastAPI</li>
-                                        </ul>
-                                        <div class="drawer-links">
-                                            <a class="text-link" href="https://github.com/gonzalo-cruz/control-tower" target="_blank" rel="noopener">GitHub ↗</a>
-                                            <a class="text-link" href="#case-control-tower">Jump to showcase ↑</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="ai ml">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Neuro Tumor Board</span>
-                                <span class="status-tag">In build</span>
-                            </span>
-                            <span class="project-row-hook">Abstains on ambiguity; every claim cites a FHIR resource or DICOM slice.</span>
-                            <span class="project-cat-label">AI · Clinical</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">A neuro-symbolic tumor board copilot for glioblastoma follow-up under RANO 2.0. Orthanc DICOMweb and HAPI FHIR R4 hold the clinical state; MONAI BraTS segmentation, delta-radiomics with calibrated LightGBM and MAPIE conformal abstention, a local Qwen2.5-3B QLoRA extractor, and a LangGraph adversarial debate ground every claim.</p>
-                                    <div class="project-drawer-side">
-                                        <p class="project-drawer-meta">Status: 16-week build plan · RANO 2.0 · DICOMweb · FHIR R4</p>
-                                        <ul class="chip-list">
-                                            <li class="chip">Python</li>
-                                            <li class="chip">MONAI</li>
-                                            <li class="chip">MAPIE</li>
-                                            <li class="chip">LangGraph</li>
-                                            <li class="chip">FHIR R4</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="engineering">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">TripAdvisor Restaurants Pipeline</span>
-                            </span>
-                            <span class="project-row-hook">Auto-K KMeans over 1M+ rows, dual streaming paths, live SSE web app.</span>
-                            <span class="project-cat-label">Engineering</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Full-stack data system: Airflow DAG processing 1M+ rows of European restaurant data, PySpark ML KMeans clustering with automatic K selection (silhouette, K=10 to 80), dual Spark Structured Streaming consumers, and a FastAPI + React/Vite web app pushing live cosine-similarity recommendations over Server-Sent Events.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">Airflow</li>
-                                            <li class="chip">PySpark</li>
-                                            <li class="chip">Kafka</li>
-                                            <li class="chip">FastAPI</li>
-                                            <li class="chip">React</li>
-                                            <li class="chip">Docker</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/Tripadvisor-restaurants-pipeline" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="engineering">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Real-Time Hashtag Trending</span>
-                            </span>
-                            <span class="project-row-hook">Sliding window with invFunc: O(slide interval), not O(window size).</span>
-                            <span class="project-cat-label">Engineering</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Distributed real-time trending with PySpark DStreams: a live TCP tweet feed, US-only filter, and a 5-minute sliding window ranking hashtags continuously with incremental state updates.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">PySpark</li>
-                                            <li class="chip">DStreams</li>
-                                            <li class="chip">Streaming</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/real-time-twitter-hashtag-analysis" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="engineering">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Hadoop Sentiment Analysis</span>
-                            </span>
-                            <span class="project-row-hook">314MB dataset scored on a scratch-built Hadoop cluster in Docker Compose.</span>
-                            <span class="project-cat-label">Engineering</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">AFINN-111 sentiment scoring on a 314MB Twitter dataset via MapReduce, running on a multi-node Hadoop + YARN cluster built from scratch with Docker Compose and automated deployment.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">Hadoop</li>
-                                            <li class="chip">MapReduce</li>
-                                            <li class="chip">YARN</li>
-                                            <li class="chip">Docker</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/Twitter-sentiment-analysis-hadoop" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="ml">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Stroke Risk Prediction</span>
-                            </span>
-                            <span class="project-row-hook">0.88 Recall, 0.84 AUC on a 5% positive clinical class.</span>
-                            <span class="project-cat-label">ML</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Binary classification of stroke risk on a heavily imbalanced dataset (5,110 patients, ~5% positive), explicitly optimized for Recall over Accuracy with calibrated logistic regression, SVM, and SMOTE.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">scikit-learn</li>
-                                            <li class="chip">SMOTE</li>
-                                            <li class="chip">SVM</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/Predictive-stroke-analysis" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="ml">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Bank Customer Churn</span>
-                            </span>
-                            <span class="project-row-hook">Hand-rolled Naive Bayes beats the library: 34.55% vs 23.24% Recall.</span>
-                            <span class="project-cat-label">ML</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Churn prediction on 10,000 customers with Naive Bayes, AdaBoost, and K-NN implemented from mathematical first principles in base R alongside XGBoost, PCA, and K-Means benchmarks.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">R</li>
-                                            <li class="chip">XGBoost</li>
-                                            <li class="chip">PCA</li>
-                                            <li class="chip">K-Means</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/Bank-customer-churn" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="ml statistics">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Forest Fire Prediction</span>
-                            </span>
-                            <span class="project-row-hook">GAMs uncovered non-linearities invisible to OLS and GLMs.</span>
-                            <span class="project-cat-label">ML · Statistics</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Predicting burned area in Montesinho Natural Park from meteorological covariates: zero-inflated, right-skewed data where linear assumptions break down.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">R</li>
-                                            <li class="chip">GAM</li>
-                                            <li class="chip">GLM</li>
-                                            <li class="chip">mgcv</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/Forest-fires-prediction" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="engineering">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Dual-Mode RC Robot</span>
-                            </span>
-                            <span class="project-row-hook">Interrupt-driven STM32 firmware: TIM2 capture, TIM3 PWM, async Bluetooth.</span>
-                            <span class="project-cat-label">Engineering</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">A dual-mode vehicle on an STM32 Nucleo-L152RE supporting autonomous ultrasonic obstacle avoidance and manual Bluetooth control from an Android app.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">C</li>
-                                            <li class="chip">STM32</li>
-                                            <li class="chip">PWM</li>
-                                            <li class="chip">Bluetooth</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/RC-object-avoiding-robot" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="statistics">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Whitehead Sample Size Analysis</span>
-                            </span>
-                            <span class="project-row-hook">Score Test vs Exact Binomial vs Wilcoxon pushed to p₀ = 0.003.</span>
-                            <span class="project-cat-label">Statistics</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Whitehead’s (1983) unified theory for sample-size determination in clinical trials: computing minimum n to detect deviations from rare-event baselines via Monte Carlo verification.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">R</li>
-                                            <li class="chip">Score Test</li>
-                                            <li class="chip">Monte Carlo</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/Whitehead-sample-size-IE" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="project-row" data-cat="statistics">
-                        <button class="project-trigger" type="button" aria-expanded="false">
-                            <span class="project-title-wrap">
-                                <span class="project-row-title">Time Series Analysis with SARIMA</span>
-                            </span>
-                            <span class="project-row-hook">Kaggle awarded: grid search, Fourier terms, and temporal windowing.</span>
-                            <span class="project-cat-label">Statistics</span>
-                            <span class="project-plus" aria-hidden="true">+</span>
-                        </button>
-                        <div class="project-drawer">
-                            <div class="project-drawer-inner">
-                                <div class="project-drawer-body">
-                                    <p class="project-row-desc">Forecasting four distinct time series with SARIMA following the full Box-Jenkins cycle: identification, estimation, residual diagnostics, and out-of-sample validation.</p>
-                                    <div class="project-drawer-side">
-                                        <ul class="chip-list">
-                                            <li class="chip">Python</li>
-                                            <li class="chip">statsmodels</li>
-                                            <li class="chip">SARIMA</li>
-                                        </ul>
-                                        <a class="text-link" href="https://github.com/gonzalo-cruz/time-series-analysis" target="_blank" rel="noopener">View on GitHub ↗</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ── Experience ── -->
-    <section class="section" id="curriculum" aria-labelledby="curriculum-title">
-        <div class="container">
-            <div class="section-head reveal">
-                <h2 id="curriculum-title">Experience</h2>
-                <p class="section-lead">Industry, academia, and community.</p>
-            </div>
-
-            <div class="timeline reveal">
-                <article class="timeline-entry">
-                    <div class="timeline-date">
-                        <span class="timeline-period">2026 — Present</span>
-                        <span class="entry-tag">Internship</span>
-                    </div>
-                    <div>
-                        <h3 class="entry-role">Data Intelligence Platform Intern</h3>
-                        <p class="entry-org">Repsol · Madrid Campus</p>
-                        <p class="entry-desc">Prácticas Talent Energy (Sep 2026 to Mar 2027). Working across production pipelines, orchestration, and data platform infrastructure alongside my final year and Datalab.</p>
-                    </div>
-                </article>
-
-                <article class="timeline-entry">
-                    <div class="timeline-date">
-                        <span class="timeline-period">2024 — Present</span>
-                        <span class="entry-tag">Degree</span>
-                    </div>
-                    <div>
-                        <h3 class="entry-role">B.S. Data Science &amp; Engineering</h3>
-                        <p class="entry-org">URJC · Madrid</p>
-                        <p class="entry-desc">Final year (expected graduation June 2027). Completed two full academic years in one (2024–2025). Coursework spans ML, Distributed Systems, Deep Learning, HPC, and Statistical Inference.</p>
-                    </div>
-                </article>
-
-                <article class="timeline-entry">
-                    <div class="timeline-date">
-                        <span class="timeline-period">2025 — Present</span>
-                        <span class="entry-tag">Community</span>
-                    </div>
-                    <div>
-                        <h3 class="entry-role">Founder &amp; President, Datalab</h3>
-                        <p class="entry-org">URJC · Madrid</p>
-                        <p class="entry-desc">Founded the first data science student association at URJC. Defined the roadmap, handled legal registration, organized technical workshops, and launched collaborative data engineering projects.</p>
-                    </div>
-                </article>
-
-                <article class="timeline-entry">
-                    <div class="timeline-date">
-                        <span class="timeline-period">2021 — 2026</span>
-                        <span class="entry-tag">Teaching · 5 yrs</span>
-                    </div>
-                    <div>
-                        <h3 class="entry-role">Math &amp; Physics Tutor</h3>
-                        <p class="entry-org">Self-employed · Madrid</p>
-                        <p class="entry-desc">Five years tutoring calculus, linear algebra, mechanics, and electromagnetism for university entrance exams. Explaining hard concepts clearly turns out to be half of data engineering.</p>
-                    </div>
-                </article>
-
-                <article class="timeline-entry">
-                    <div class="timeline-date">
-                        <span class="timeline-period">2020 — 2023</span>
-                        <span class="entry-tag">Transferred</span>
-                    </div>
-                    <div>
-                        <h3 class="entry-role">B.S. Telecommunications Engineering</h3>
-                        <p class="entry-org">UC3M · Madrid</p>
-                        <p class="entry-desc">120+ credits in Networking, Physics, and Signal Processing before transferring to specialize in Data Science. Strong foundation in linear algebra, probability, and signal theory.</p>
-                    </div>
-                </article>
-
-                <article class="timeline-entry">
-                    <div class="timeline-date">
-                        <span class="timeline-period">2019</span>
-                        <span class="entry-tag">Certification</span>
-                    </div>
-                    <div>
-                        <h3 class="entry-role">Certificate of Advanced English, C2</h3>
-                        <p class="entry-org">Cambridge Assessment</p>
-                        <p class="entry-desc">Highest level of the Cambridge English suite.</p>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Stack ── -->
-    <section class="section" id="stack" aria-labelledby="stack-title">
-        <div class="container">
-            <div class="section-head reveal">
-                <h2 id="stack-title">Stack</h2>
-            </div>
-
-            <div class="stack-grid reveal">
-                <div class="stack-clusters">
-                    <div>
-                        <h3 class="cluster-label">Data engineering</h3>
-                        <ul class="stack-list">
-                            <li>Airflow</li>
-                            <li>Kafka</li>
-                            <li>PySpark</li>
-                            <li>Delta Lake / dbt</li>
-                            <li>Polars &amp; DuckDB</li>
-                            <li>FastAPI &amp; Docker</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="cluster-label">AI &amp; modeling</h3>
-                        <ul class="stack-list">
-                            <li>PyTorch &amp; ONNX</li>
-                            <li>scikit-learn &amp; XGBoost</li>
-                            <li>LangGraph &amp; RAG</li>
-                            <li>Conformal Prediction</li>
-                            <li>MLflow</li>
-                            <li>R / mgcv</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="cluster-label">Languages &amp; infra</h3>
-                        <ul class="stack-list">
-                            <li>Python</li>
-                            <li>SQL</li>
-                            <li>R &amp; C</li>
-                            <li>Bash</li>
-                            <li>Terraform &amp; Azure</li>
-                            <li>Git</li>
-                        </ul>
-                    </div>
-                </div>
-
+        <!-- 02: Clinical Document Intelligence -->
+        <section class="panel" data-stop="cdi" data-label="Clinical Doc" aria-labelledby="case-cdi">
+            <div class="case-grid">
                 <div>
-                    <h3 class="cluster-label">Spoken languages</h3>
-                    <table class="lang-table">
-                        <tbody>
-                            <tr><th scope="row" class="lang-code">ES</th><td>Spanish</td><td class="lang-level">Native</td></tr>
-                            <tr><th scope="row" class="lang-code">EN</th><td>English</td><td class="lang-level">C2</td></tr>
-                            <tr><th scope="row" class="lang-code">DE</th><td>German</td><td class="lang-level">B1</td></tr>
-                            <tr><th scope="row" class="lang-code">ZH</th><td>Chinese</td><td class="lang-level">HSK3</td></tr>
-                        </tbody>
-                    </table>
+                    <h2 class="case-title" id="case-cdi">Clinical Document Intelligence</h2>
+                    <p class="case-desc">Turns Spanish and English hospital discharge summaries into validated FHIR R4 resources with official CIE-10-ES codes. Verbatim evidence spans, hybrid BM25 + dense + LLM coding, and Mondrian conformal risk control route uncertain fields to a human reviewer behind a live FastAPI workbench on Azure.</p>
+                    <div class="case-stats">
+                        <div>
+                            <p class="stat-val">2×</p>
+                            <p class="stat-label">Exact F1 on 250 real CodiEsp clinical notes (20% to 40.8%)</p>
+                        </div>
+                        <div>
+                            <p class="stat-val">−55%</p>
+                            <p class="stat-label">Critical misses cut via Mondrian conformal review (36.1% to 16.0%)</p>
+                        </div>
+                    </div>
+                    <div class="inline-links">
+                        <a class="link-primary" href="https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/" target="_blank" rel="noopener">Live demo</a>
+                        <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence" target="_blank" rel="noopener">GitHub</a>
+                        <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/paper/paper.pdf" target="_blank" rel="noopener">Paper</a>
+                        <a href="https://gonzalo-cruz.github.io/clinical-doc-intelligence/" target="_blank" rel="noopener">Benchmark</a>
+                    </div>
+                </div>
+
+                <div class="shot-stage" data-shots data-project="Clinical Document Intelligence" data-active-index="0">
+                    <div class="shot-frame" title="Click to expand">
+                        <div class="shot-slide is-active" data-label="Conformal Review Workbench">
+                            <img src="images/clinical-doc-intelligence/workbench.png" width="1440" height="900" loading="eager" decoding="async" alt="Clinical Document Intelligence workbench in replay mode.">
+                        </div>
+                        <div class="shot-slide" data-label="Benchmark 1.0 Leaderboard">
+                            <img src="images/clinical-doc-intelligence/leaderboard.png" width="1440" height="900" loading="lazy" decoding="async" alt="CDI Benchmark 1.0 leaderboard.">
+                        </div>
+                        <div class="shot-slide shot-slide--phone" data-label="Mobile Replay (390px)">
+                            <img src="images/clinical-doc-intelligence/workbench-phone.png" width="390" height="844" loading="lazy" decoding="async" alt="Clinical Document Intelligence workbench on mobile.">
+                        </div>
+                    </div>
+                    <div class="shot-bar">
+                        <div class="shot-tabs">
+                            <button class="shot-tab is-active" type="button">Workbench</button>
+                            <button class="shot-tab" type="button">Benchmark</button>
+                            <button class="shot-tab" type="button">Mobile</button>
+                        </div>
+                        <button class="shot-expand" type="button">Fullscreen</button>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ── Now ── -->
-    <section class="section" id="now" aria-labelledby="now-title">
-        <div class="container">
-            <div class="section-head reveal">
-                <h2 id="now-title">Now</h2>
-                <p class="section-lead">Active threads, December 2026.</p>
+        <!-- 03: Iberian Supply Chain Control Tower -->
+        <section class="panel" data-stop="control-tower" data-label="Control Tower" aria-labelledby="case-ct">
+            <div class="case-grid">
+                <div>
+                    <h2 class="case-title" id="case-ct">Iberian Supply Chain Control Tower</h2>
+                    <p class="case-desc">Closed-loop 72-hour disruption digital twin across 18 Iberian hubs. Public telemetry triggers cascades; an OR-Tools MILP exposes binding bottlenecks and shadow prices while a PyMuPDF bbox-grounded LangGraph RAG unlocks Force Majeure waivers by proven EUR ROI.</p>
+                    <div class="case-stats">
+                        <div>
+                            <p class="stat-val">169 ms</p>
+                            <p class="stat-label">Counterfactual MILP fork with zero SQL or RAG re-runs</p>
+                        </div>
+                        <div>
+                            <p class="stat-val">100%</p>
+                            <p class="stat-label">PDF bbox citation faithfulness across 1,174 spans (0 critical FN)</p>
+                        </div>
+                    </div>
+                    <div class="inline-links">
+                        <a class="link-primary" href="https://github.com/gonzalo-cruz/control-tower" target="_blank" rel="noopener">GitHub</a>
+                    </div>
+                </div>
+
+                <div class="shot-stage" data-shots data-project="Iberian Supply Chain Control Tower" data-active-index="0">
+                    <div class="shot-frame" title="Click to expand">
+                        <div class="shot-slide is-active" data-label="2.5D Operations Theatre (18 hubs)">
+                            <img src="images/control-tower/theatre-baseline.png" width="1440" height="900" loading="lazy" decoding="async" alt="Iberia Control Tower v2 2.5D Operations Theatre across 18 Spain and Portugal hubs.">
+                        </div>
+                        <div class="shot-slide" data-label="2×2 Ghost-vs-Fork Matrix">
+                            <img src="images/control-tower/fork-spatial-diff.png" width="1440" height="900" loading="lazy" decoding="async" alt="Control Tower v2 2x2 Ghost-vs-Fork Counterfactual Matrix.">
+                        </div>
+                        <div class="shot-slide" data-label="Forensics Chaos Matrix">
+                            <img src="images/control-tower/workbench-chaos.png" width="1440" height="900" loading="lazy" decoding="async" alt="Forensics Workbench showing six chaos tests passing.">
+                        </div>
+                    </div>
+                    <div class="shot-bar">
+                        <div class="shot-tabs">
+                            <button class="shot-tab is-active" type="button">2.5D Map</button>
+                            <button class="shot-tab" type="button">Ghost vs Fork</button>
+                            <button class="shot-tab" type="button">Chaos Matrix</button>
+                        </div>
+                        <button class="shot-expand" type="button">Fullscreen</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04: All Projects -->
+        <section class="panel" data-stop="projects" data-label="Projects" aria-labelledby="projects-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="projects-title">All projects</h2>
+                <div class="filter-bar" role="group" aria-label="Filter projects by category">
+                    <button class="filter-btn active" type="button" data-filter="all">All</button>
+                    <button class="filter-btn" type="button" data-filter="ai">AI</button>
+                    <button class="filter-btn" type="button" data-filter="engineering">Engineering</button>
+                    <button class="filter-btn" type="button" data-filter="ml">ML</button>
+                    <button class="filter-btn" type="button" data-filter="statistics">Statistics</button>
+                </div>
             </div>
 
-            <div class="now-grid reveal">
-                <article class="now-item">
-                    <h3 class="now-label">Repsol</h3>
+            <div class="project-list">
+                <article class="project-row is-featured" data-cat="ai ml">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Clinical Document Intelligence</span>
+                        <span class="project-hook">2× exact F1 and −55% critical misses on real clinical notes</span>
+                        <span class="project-cat">AI · Selected</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Validated FHIR R4 + CIE-10-ES extraction with verbatim evidence spans and Mondrian conformal risk control behind a live Azure FastAPI workbench.</p>
+                        <div class="inline-links">
+                            <button type="button" data-jump="cdi">Open showcase</button>
+                            <a href="https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/" target="_blank" rel="noopener">Live demo</a>
+                            <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence" target="_blank" rel="noopener">GitHub</a>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row is-featured" data-cat="ai engineering">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Iberian Supply Chain Control Tower</span>
+                        <span class="project-hook">169 ms MILP fork + bbox-grounded legal RAG across 18 hubs</span>
+                        <span class="project-cat">AI · Selected</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Closed-loop 72h B2B disruption twin over a Delta Lakehouse with OR-Tools shadow-price arbitrage and 100% verified PDF citations.</p>
+                        <div class="inline-links">
+                            <button type="button" data-jump="control-tower">Open showcase</button>
+                            <a href="https://github.com/gonzalo-cruz/control-tower" target="_blank" rel="noopener">GitHub</a>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row is-featured" data-cat="ai ml">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Neuro Tumor Board</span>
+                        <span class="project-hook">Glioblastoma follow-up copilot that abstains on ambiguity</span>
+                        <span class="project-cat">AI · In build</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Neuro-symbolic RANO 2.0 copilot over Orthanc DICOMweb and HAPI FHIR R4 with MONAI BraTS segmentation, MAPIE conformal abstention, Qwen2.5-3B QLoRA, and LangGraph debate.</p>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="engineering">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">TripAdvisor Restaurants Pipeline</span>
+                        <span class="project-hook">Auto-K KMeans over 1M+ rows, dual streaming, live SSE app</span>
+                        <span class="project-cat">Engineering</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Airflow DAG, PySpark ML clustering with silhouette K-selection (10–80), dual Spark Structured Streaming consumers, and FastAPI + React live recommendations.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/Tripadvisor-restaurants-pipeline" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="engineering">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Real-Time Hashtag Trending</span>
+                        <span class="project-hook">Sliding window with invFunc in O(slide interval)</span>
+                        <span class="project-cat">Engineering</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Distributed real-time trending with PySpark DStreams over a live TCP feed using incremental sliding-window state updates.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/real-time-twitter-hashtag-analysis" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="engineering">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Hadoop Sentiment Analysis</span>
+                        <span class="project-hook">314MB Twitter dataset on a scratch-built Docker Hadoop cluster</span>
+                        <span class="project-cat">Engineering</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">AFINN-111 MapReduce sentiment scoring on a multi-node Hadoop + YARN cluster built from scratch in Docker Compose.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/Twitter-sentiment-analysis-hadoop" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="ml">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Stroke Risk Prediction</span>
+                        <span class="project-hook">0.88 Recall and 0.84 AUC on a 5% positive clinical class</span>
+                        <span class="project-cat">ML</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Imbalanced binary classification (5,110 patients) optimized for Recall over Accuracy with calibrated logistic regression, SVM, and SMOTE.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/Predictive-stroke-analysis" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="ml">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Bank Customer Churn</span>
+                        <span class="project-hook">Hand-rolled Naive Bayes beats library (34.55% vs 23.24% Recall)</span>
+                        <span class="project-cat">ML</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Churn modeling on 10,000 customers with Naive Bayes, AdaBoost, and K-NN written from first principles in base R alongside XGBoost and PCA.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/Bank-customer-churn" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="ml statistics">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Forest Fire Prediction</span>
+                        <span class="project-hook">GAMs uncovered non-linearities invisible to OLS and GLMs</span>
+                        <span class="project-cat">ML · Statistics</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Burned-area modeling in Montesinho Natural Park on zero-inflated, right-skewed meteorological data using R and mgcv.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/Forest-fires-prediction" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="engineering">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Dual-Mode RC Robot</span>
+                        <span class="project-hook">Interrupt-driven STM32 firmware with PWM and async Bluetooth</span>
+                        <span class="project-cat">Engineering</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">STM32 Nucleo-L152RE vehicle switching between autonomous ultrasonic obstacle avoidance and Android Bluetooth control.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/RC-object-avoiding-robot" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="statistics">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Whitehead Sample Size Analysis</span>
+                        <span class="project-hook">Score Test vs Exact Binomial vs Wilcoxon at p₀ = 0.003</span>
+                        <span class="project-cat">Statistics</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Whitehead’s (1983) clinical-trial sample-size theory verified via Monte Carlo simulation under rare-event baselines.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/Whitehead-sample-size-IE" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+
+                <article class="project-row" data-cat="statistics">
+                    <button class="project-trigger" type="button" aria-expanded="false">
+                        <span class="project-name">Time Series Analysis with SARIMA</span>
+                        <span class="project-hook">Kaggle awarded: grid search, Fourier terms, temporal windowing</span>
+                        <span class="project-cat">Statistics</span>
+                        <span class="project-plus" aria-hidden="true">+</span>
+                    </button>
+                    <div class="project-drawer"><div class="project-drawer-inner"><div class="project-drawer-body">
+                        <p class="project-desc">Box-Jenkins forecasting across four time series using Python and statsmodels with residual diagnostics and out-of-sample validation.</p>
+                        <div class="inline-links"><a href="https://github.com/gonzalo-cruz/time-series-analysis" target="_blank" rel="noopener">GitHub</a></div>
+                    </div></div></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 05: Experience -->
+        <section class="panel" data-stop="experience" data-label="Experience" aria-labelledby="exp-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="exp-title">Experience</h2>
+            </div>
+            <div class="timeline">
+                <article class="timeline-row">
+                    <span class="timeline-period">2026 — Present</span>
+                    <div>
+                        <h3 class="timeline-role">Data Intelligence Platform Intern</h3>
+                        <p class="timeline-org">Repsol · Madrid Campus</p>
+                        <p class="timeline-desc">Prácticas Talent Energy (Sep 2026 to Mar 2027). Production data pipelines, orchestration, and platform infrastructure alongside my final year.</p>
+                    </div>
+                </article>
+                <article class="timeline-row">
+                    <span class="timeline-period">2024 — Present</span>
+                    <div>
+                        <h3 class="timeline-role">B.S. Data Science &amp; Engineering</h3>
+                        <p class="timeline-org">URJC · Madrid</p>
+                        <p class="timeline-desc">Final year (expected June 2027). Completed two full academic years in one (2024–2025). ML, Distributed Systems, Deep Learning, HPC, and Statistical Inference.</p>
+                    </div>
+                </article>
+                <article class="timeline-row">
+                    <span class="timeline-period">2025 — Present</span>
+                    <div>
+                        <h3 class="timeline-role">Founder &amp; President, Datalab</h3>
+                        <p class="timeline-org">URJC · Madrid</p>
+                        <p class="timeline-desc">Founded the first data science student association at URJC: legal registration, technical workshops, and collaborative engineering projects.</p>
+                    </div>
+                </article>
+                <article class="timeline-row">
+                    <span class="timeline-period">2021 — 2026</span>
+                    <div>
+                        <h3 class="timeline-role">Math &amp; Physics Tutor</h3>
+                        <p class="timeline-org">Self-employed · Madrid</p>
+                        <p class="timeline-desc">Five years teaching calculus, linear algebra, mechanics, and electromagnetism for university entrance exams.</p>
+                    </div>
+                </article>
+                <article class="timeline-row">
+                    <span class="timeline-period">2020 — 2023</span>
+                    <div>
+                        <h3 class="timeline-role">B.S. Telecommunications Engineering</h3>
+                        <p class="timeline-org">UC3M · Madrid</p>
+                        <p class="timeline-desc">120+ credits in Networking, Physics, and Signal Processing before transferring to specialize in Data Science.</p>
+                    </div>
+                </article>
+                <article class="timeline-row">
+                    <span class="timeline-period">2019</span>
+                    <div>
+                        <h3 class="timeline-role">Certificate of Advanced English, C2</h3>
+                        <p class="timeline-org">Cambridge Assessment</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 06: Stack -->
+        <section class="panel" data-stop="stack" data-label="Stack" aria-labelledby="stack-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="stack-title">Stack</h2>
+            </div>
+            <div class="stack-cols">
+                <div>
+                    <h3 class="stack-heading">Data engineering</h3>
+                    <ul class="stack-items">
+                        <li>Airflow &amp; dbt</li>
+                        <li>Kafka &amp; PySpark</li>
+                        <li>Delta Lake</li>
+                        <li>Polars &amp; DuckDB</li>
+                        <li>FastAPI &amp; Docker</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="stack-heading">AI &amp; modeling</h3>
+                    <ul class="stack-items">
+                        <li>PyTorch &amp; ONNX</li>
+                        <li>scikit-learn &amp; XGBoost</li>
+                        <li>LangGraph &amp; RAG</li>
+                        <li>Conformal Prediction</li>
+                        <li>MLflow &amp; R / mgcv</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="stack-heading">Languages &amp; infra</h3>
+                    <ul class="stack-items">
+                        <li>Python &amp; SQL</li>
+                        <li>R &amp; C</li>
+                        <li>Bash &amp; Git</li>
+                        <li>Terraform &amp; Azure</li>
+                        <li>PostgreSQL</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="stack-heading">Spoken languages</h3>
+                    <ul class="stack-items">
+                        <li class="lang-row"><span>Spanish</span><span>Native</span></li>
+                        <li class="lang-row"><span>English</span><span>C2</span></li>
+                        <li class="lang-row"><span>German</span><span>B1</span></li>
+                        <li class="lang-row"><span>Chinese</span><span>HSK3</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 07: Now -->
+        <section class="panel" data-stop="now" data-label="Now" aria-labelledby="now-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="now-title">Now</h2>
+            </div>
+            <div class="now-grid">
+                <article>
+                    <h3 class="now-title">Repsol</h3>
                     <p class="now-text">Interning on the Data Intelligence Platform team. Real pipelines, real deadlines, the kind of work that doesn’t let you fake it.</p>
                 </article>
-                <article class="now-item">
-                    <h3 class="now-label">TFG</h3>
-                    <p class="now-text">Final-year thesis: approximate nearest-neighbour search over multimodal data on PDASC, the distance-agnostic algorithm owned by the advising group.</p>
+                <article>
+                    <h3 class="now-title">TFG</h3>
+                    <p class="now-text">Final-year thesis: approximate nearest-neighbour search over multimodal data on PDASC, the advising group’s distance-agnostic algorithm.</p>
                 </article>
-                <article class="now-item">
-                    <h3 class="now-label">Control Tower</h3>
-                    <p class="now-text">Closed-loop MILP, legal RAG, and a 2.5D war room over a Delta Lakehouse. The v2.0 reference implementation is complete; public deploy is next.</p>
+                <article>
+                    <h3 class="now-title">Control Tower</h3>
+                    <p class="now-text">Closed-loop MILP, legal RAG, and a 2.5D war room over a Delta Lakehouse. v2.0 complete; public deploy is next.</p>
                 </article>
-                <article class="now-item">
-                    <h3 class="now-label">Neuro Tumor Board</h3>
+                <article>
+                    <h3 class="now-title">Neuro Tumor Board</h3>
                     <p class="now-text">Glioblastoma tumor board copilot under RANO 2.0: Orthanc DICOMweb, HAPI FHIR R4, MONAI segmentation, conformal LightGBM, and LangGraph debate.</p>
                 </article>
-                <article class="now-item">
-                    <h3 class="now-label">Final year</h3>
+                <article>
+                    <h3 class="now-title">Final year</h3>
                     <p class="now-text">Algorithms, irregular-domain data analysis, NoSQL databases, and visualization.</p>
                 </article>
-                <article class="now-item">
-                    <h3 class="now-label">Chinese</h3>
-                    <p class="now-text">Slowly pushing toward HSK4 on early mornings. It keeps feeding the NLP work in ways I didn’t plan.</p>
+                <article>
+                    <h3 class="now-title">Chinese</h3>
+                    <p class="now-text">Early mornings pushing toward HSK4. Keeps feeding the NLP work in ways I didn’t plan.</p>
                 </article>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ── Contact ── -->
-    <section class="section contact-band" id="contact" aria-labelledby="contact-title">
-        <div class="container">
-            <div class="contact-grid reveal">
+        <!-- 08: Contact -->
+        <section class="panel" data-stop="contact" data-label="Contact" aria-labelledby="contact-title">
+            <div class="contact-layout">
                 <div>
-                    <h2 class="contact-heading" id="contact-title">Let’s<br>talk.</h2>
-                    <p class="contact-body">Graduating June 2027. Open to conversations about AI engineering, MLOps, and data engineering — Madrid or remote.</p>
-                    <a href="mailto:gonza.c.gomez03@gmail.com" class="btn btn--accent">Send an email</a>
+                    <h2 class="contact-big" id="contact-title">Let’s<br>talk.</h2>
+                    <p class="contact-note">Graduating June 2027. Open to conversations about AI engineering, MLOps, and data engineering — Madrid or remote.</p>
                 </div>
-
-                <div class="contact-links">
-                    <div class="contact-item">
-                        <span class="contact-label">Email</span>
-                        <div class="contact-row">
-                            <a href="mailto:gonza.c.gomez03@gmail.com">gonza.c.gomez03@gmail.com</a>
-                            <button class="copy-btn" id="copyEmailBtn" type="button" data-email="gonza.c.gomez03@gmail.com">copy</button>
-                        </div>
+                <div class="contact-list">
+                    <div class="contact-row">
+                        <a href="mailto:gonza.c.gomez03@gmail.com">gonza.c.gomez03@gmail.com</a>
+                        <button class="contact-copy" type="button" data-copy-email="gonza.c.gomez03@gmail.com">Copy</button>
                     </div>
-                    <div class="contact-item">
-                        <span class="contact-label">LinkedIn</span>
-                        <a href="https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235" target="_blank" rel="noopener">gonzalo-cruz-gomez ↗</a>
+                    <div class="contact-row">
+                        <a href="https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235" target="_blank" rel="noopener">LinkedIn</a>
+                        <span>gonzalo-cruz-gomez</span>
                     </div>
-                    <div class="contact-item">
-                        <span class="contact-label">GitHub</span>
-                        <a href="https://github.com/gonzalo-cruz" target="_blank" rel="noopener">gonzalo-cruz ↗</a>
+                    <div class="contact-row">
+                        <a href="https://github.com/gonzalo-cruz" target="_blank" rel="noopener">GitHub</a>
+                        <span>gonzalo-cruz</span>
                     </div>
                 </div>
             </div>
+        </section>
+
+    </main>
+
+    <!-- Giant Precision Half-Dial + Ledge Buddy -->
+    <nav class="dial-zone" id="dialZone" aria-label="Portfolio dial navigation">
+        <div class="dial-needle" aria-hidden="true"></div>
+
+        <!-- Tiny hand-drawn ledge buddy sitting on the dial rim -->
+        <button class="buddy-btn" id="buddyBtn" type="button" aria-label="Say hi to the character sitting on the dial">
+            <span class="buddy-bubble" id="buddyBubble" aria-hidden="true">hey</span>
+            <svg class="buddy-svg" viewBox="0 0 44 56" fill="none" stroke="#f5f4ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <!-- Head & hair -->
+                <circle cx="20" cy="14" r="5.5" />
+                <path d="M15.2 12.2 C16.5 8.2, 23.5 8.2, 25 12" />
+                <circle class="buddy-eye" cx="18.2" cy="14" r="0.8" fill="#f5f4ee" stroke="none" />
+                <!-- Torso sitting upright -->
+                <path d="M20 19.5 L20 34.5" />
+                <!-- Arms resting on the arc edge -->
+                <path d="M20 23.5 L24 30 L27 34" />
+                <!-- Dangling legs swinging gently -->
+                <g class="buddy-leg-l">
+                    <path d="M20 34.5 L28 35.5 L30.5 46 L34.5 46.5" />
+                </g>
+                <g class="buddy-leg-r">
+                    <path d="M20 34.5 L25.5 37 L26.5 47.5 L30.5 48.2" />
+                </g>
+            </svg>
+        </button>
+
+        <div class="dial-wheel" id="dialWheel">
+            <svg class="dial-ticks" id="dialTicks" viewBox="0 0 960 960"></svg>
         </div>
-    </section>
+    </nav>
 
-</main>
+</div>
 
-<footer class="colophon">
-    <div class="container colophon-grid">
-        <span>© 2026 Gonzalo Cruz</span>
-        <span>Madrid, Spain · DS&amp;E, URJC</span>
-        <span>Bricolage Grotesque &amp; Instrument Sans</span>
-    </div>
-</footer>
-
-<!-- Lightbox modal for full-screen project capture inspection -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Project capture viewer">
-    <div class="lightbox-top">
+<!-- Fullscreen Capture Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Capture viewer">
+    <div class="lightbox-bar">
         <span id="lightboxTitle"></span>
-        <button class="lightbox-btn" id="lightboxClose" type="button" aria-label="Close viewer">Esc · Close</button>
+        <button class="lightbox-btn" id="lightboxClose" type="button">Close</button>
     </div>
     <div class="lightbox-stage">
         <img id="lightboxImg" src="" alt="">
     </div>
-    <div class="lightbox-bottom">
+    <div class="lightbox-bar">
         <span id="lightboxCaption"></span>
         <div class="lightbox-nav">
-            <button class="lightbox-btn" id="lightboxPrev" type="button" aria-label="Previous capture">← Prev</button>
-            <button class="lightbox-btn" id="lightboxNext" type="button" aria-label="Next capture">Next →</button>
+            <button class="lightbox-btn" id="lightboxPrev" type="button">Prev</button>
+            <button class="lightbox-btn" id="lightboxNext" type="button">Next</button>
         </div>
     </div>
 </div>
 
-<script src="js/main.js?v=60"></script>
+<script src="js/main.js?v=70"></script>
 
 </body>
 </html>

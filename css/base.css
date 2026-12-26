@@ -8,34 +8,28 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 24px);
-  -webkit-text-size-adjust: 100%;
-}
-
+html,
 body {
   margin: 0;
-  background-color: var(--bg);
-  color: var(--ink);
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--klein);
+  color: var(--chalk);
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition: background-color var(--t-mid) var(--ease-out),
-    color var(--t-mid) var(--ease-out);
 }
 
 img,
-picture,
 svg {
   display: block;
   max-width: 100%;
 }
 
-button,
-input {
+button {
   font: inherit;
   color: inherit;
 }
@@ -51,7 +45,6 @@ h3,
 h4,
 p,
 figure,
-blockquote,
 dl,
 dd {
   margin: 0;
@@ -64,58 +57,31 @@ ol {
   list-style: none;
 }
 
-/* Focus visibility */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--acid);
   outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: 3px;
 }
 
-/* Skip link */
 .skip {
   position: fixed;
   top: -100px;
   left: 16px;
-  z-index: 200;
+  z-index: 300;
   padding: 10px 16px;
-  background: var(--ink);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  border-radius: var(--radius-sm);
-  transition: top var(--t-fast) var(--ease-out);
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 4px;
+  transition: top 140ms var(--ease);
 }
 
 .skip:focus {
   top: 16px;
 }
 
-/* Layout container */
-.container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-/* Scroll progress bar */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  width: 0%;
-  background: var(--accent);
-  z-index: 120;
-  pointer-events: none;
-}
-
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
