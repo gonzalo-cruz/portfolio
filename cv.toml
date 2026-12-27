@@ -20,8 +20,8 @@
 # ─────────────────────────────────────────────────────────────
 
 [meta]
-updated = "2026-10-21"
-version = "1.1"
+updated = "2026-12-27"
+version = "1.2"
 
 [basics]
 name = "Gonzalo Cruz Gómez"
@@ -51,13 +51,14 @@ url = "https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235"
 # for. Content stays in the DOM, so agents and print see everything.
 
 [lens]
-order = ["all", "de", "ml", "ai"]
+order = ["all", "fde", "de", "ai", "ml"]
 
 [lens.labels]
 all = "Everything"
+fde = "Forward deployed"
 de = "Data engineering"
-ml = "ML engineering"
 ai = "AI engineering"
+ml = "ML / Data science"
 
 # ── Experience ───────────────────────────────────────────────
 
@@ -68,7 +69,7 @@ location = "Madrid, Spain"
 start = "2026-09"
 end = "2027-03"
 tags = ["Internship"]
-tracks = ["de", "ml"]
+tracks = ["fde", "de", "ml"]
 hook = "Pipelines, orchestration and the infrastructure that keeps data moving across the platform."
 summary = """Talent Energy internship on the Data Intelligence Platform team at Repsol's Madrid Campus, running in parallel with the final year of the degree."""
 
@@ -109,6 +110,64 @@ text = "100% pass rate over five years; 90% of students improved by at least thr
 text = "Built individual study plans per student rather than a shared syllabus."
 
 # ── Projects ─────────────────────────────────────────────────
+
+[[projects]]
+name = "Clinical Document Intelligence"
+kind = "Clinical AI · FHIR R4 · Conformal Risk Control"
+start = "2026-10"
+end = ""
+url = "https://github.com/gonzalo-cruz/clinical-doc-intelligence"
+tier = "primary"
+tracks = ["fde", "ai", "ml", "de"]
+hook = "2× exact F1 on 250 real CodiEsp notes (20.0% → 40.8%) · −55% critical misses · live Azure workbench"
+keywords = ["Python", "FastAPI", "FHIR R4", "CIE-10-ES", "ONNX", "MLflow", "Terraform", "Azure"]
+summary = """Turns Spanish and English hospital discharge summaries and real clinical case reports into validated FHIR R4 resources with official CIE-10-ES codes and per-stratum Mondrian conformal risk control behind a live FastAPI workbench on Azure."""
+
+[[projects.highlights]]
+text = "Doubled end-to-end CIE-10-ES exact micro F1 on 250 real CodiEsp dev case reports (20.0% → 40.8%, paired bootstrap +20.79 pp, p = 0.0000) with hybrid BM25 + multilingual dense embeddings, ONNX cross-encoder, and constrained LLM candidate selection."
+
+[[projects.highlights]]
+text = "Replaced static synthetic calibration (0.445 OOD AUC, 79.76% critical miss at α = 0.10) with refitted coder-v2 + Mondrian Conformal Risk Control (0.895 AUC, 91.43% coverage at α = 0.10, 0 dev/test leakage)."
+
+[[projects.highlights]]
+text = "Shipped production serving with verbatim [start:end] evidence grounding (250/250 valid), API-key auth, rate limiting, daily EUR spend circuit breaker, MLflow @production bundle registry, Helm, and Terraform on Azure Container Apps."
+
+[[projects]]
+name = "Iberian Supply Chain Disruption Control Tower"
+kind = "Data Engineering · Optimization · LLM Systems"
+start = "2026-11"
+end = ""
+url = "https://github.com/gonzalo-cruz/control-tower"
+tier = "primary"
+tracks = ["fde", "de", "ai", "ml"]
+hook = "169.96 ms counterfactual MILP fork · 100% PDF bbox faithfulness (1,174 spans) · 18 Iberian hubs"
+keywords = ["Python", "OR-Tools", "LangGraph", "Delta Lake", "DuckDB", "dbt", "PostgreSQL", "FastAPI", "Next.js"]
+summary = """Autonomous closed-loop neuro-symbolic control tower for simulated B2B industrial disruptions across 18 Spain and Portugal hubs. Five public Spanish/EU APIs trigger 72h cascades; a time-expanded OR-Tools MILP exposes binding shadow prices and IIS conflicts while a bbox-grounded LangGraph RAG unlocks Force Majeure waivers by proven EUR ROI."""
+
+[[projects.highlights]]
+text = "Enforced an import-boundary rule so LLMs never do optimization or legal-threshold math: all 72h flow balance, ADR Class 3, Scope 3 carbon, and Force Majeure checks stay pure Python + OR-Tools (100% valid across 30/30 dev and 15/15 golden incidents, 0.0% optimality gap)."
+
+[[projects.highlights]]
+text = "Built checkpointed time-travel forking at evidence_join with zero SQL/RAG re-executions (fork p95 = 169.96 ms < 300 ms) and verified 100% PyMuPDF bbox citation faithfulness across 1,174 verbatim spans (F1 = 1.0000, 0 critical FN)."
+
+[[projects.highlights]]
+text = "Hardened JSON gate parsing after pre-fix ablation showed 32/52 (61.5%) raw-schema fallbacks on DeepSeek; caught 6/6 injected chaos faults (HTTP 500 feed outage, schema drift, SQL retry, duplicate ERP commit, INFEASIBLE rescue)."
+
+[[projects]]
+name = "Neuro Tumor Board"
+kind = "Clinical AI · Neuro-symbolic Systems"
+start = "2026-12"
+end = ""
+url = "https://github.com/gonzalo-cruz"
+tier = "primary"
+tracks = ["ai", "ml"]
+status = "in build"
+hook = "RANO 2.0 glioblastoma follow-up copilot that abstains when evidence is ambiguous"
+keywords = ["Python", "MONAI", "LightGBM", "MAPIE", "LangGraph", "Orthanc DICOMweb", "FHIR R4"]
+summary = """Neuro-symbolic clinical decision support copilot for glioblastoma surveillance under RANO 2.0, anchored on Orthanc DICOMweb and HAPI FHIR R4. Every claim cites a FHIR resource or DICOM slice."""
+
+[[projects.highlights]]
+text = "Combines MONAI BraTS segmentation, delta-radiomics with calibrated LightGBM and MAPIE cross-conformal abstention, local Qwen2.5-3B QLoRA extraction, and a LangGraph adversarial debate."
 
 [[projects]]
 name = "TripAdvisor Restaurants Pipeline"
@@ -231,28 +290,6 @@ text = "Reimplemented each algorithm from its mathematical definition to check u
 text = "The from-scratch Naive Bayes reached 34.55% recall against the library's 23.24% — the gap came from how smoothing was handled on rare categories."
 
 [[projects]]
-name = "Cross-Lingual Cultural Sentiment Study"
-kind = "NLP Research"
-start = "2024-06"
-end = "2027-05"
-url = "https://github.com/gonzalo-cruz"
-tier = "primary"
-tracks = ["ai", "ml"]
-status = "phases 1–2 done"
-hook = "XLM-R on Chinese, Spanish and English — separating cultural difference from model bias"
-keywords = ["XLM-R", "PyTorch", "Hugging Face", "Polars", "MLflow", "Evaluation"]
-summary = """Whether Chinese, Spanish and English communities express sentiment differently about the same tech products, and how much of any measured asymmetry is culture rather than model bias."""
-
-[[projects.highlights]]
-text = "Fine-tuned XLM-R on Reddit corpora in all three languages — six tracked MLflow runs — with back-translations and per-language gold sets, so the analysis can attribute asymmetry to culture instead of to the model."
-
-[[projects.highlights]]
-text = "Pipeline is tested (56 tests green); the remaining work is the analysis phase: per-language slices and error analysis rather than one aggregate score."
-
-[[projects.highlights]]
-text = "Third research question is whether Chinese subword tokenisation distorts sentiment predictions."
-
-[[projects]]
 name = "Final Degree Thesis — ANN over multimodal data"
 kind = "Thesis (TFG) · 15 ECTS"
 start = "2026-09"
@@ -341,17 +378,17 @@ keywords = ["Python", "R", "SQL", "C", "Bash"]
 [[skills]]
 name = "Data engineering"
 level = ""
-keywords = ["Airflow", "Kafka", "PySpark", "Hadoop", "Docker", "Polars", "DuckDB", "FastAPI"]
+keywords = ["Airflow", "Kafka", "PySpark", "Delta Lake", "dbt", "DuckDB", "Polars", "PostgreSQL", "FastAPI", "Docker"]
 
 [[skills]]
-name = "Modeling"
+name = "AI & modeling"
 level = ""
-keywords = ["PyTorch", "scikit-learn", "XGBoost", "MLflow", "mgcv", "Hugging Face", "LLM fine-tuning"]
+keywords = ["PyTorch", "ONNX", "scikit-learn", "XGBoost", "LangGraph", "Conformal Prediction", "OR-Tools", "MLflow", "mgcv"]
 
 [[skills]]
-name = "Tools"
+name = "Infra & tools"
 level = ""
-keywords = ["Git / GitHub", "Linux", "React / Vite", "LaTeX", "Claude Code (agentic)"]
+keywords = ["Git / GitHub", "Terraform", "Azure", "Linux", "Next.js / React", "LaTeX"]
 
 [[skills]]
 name = "Spoken"

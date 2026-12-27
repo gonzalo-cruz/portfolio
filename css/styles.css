@@ -343,7 +343,8 @@
 
 .shot-tabs {
   display: flex;
-  gap: 1.1rem;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.05rem;
 }
 
 .shot-tab {
@@ -854,6 +855,409 @@
 .dial-stop.is-active .dial-stop-btn {
   color: var(--acid);
   font-weight: 600;
+}
+
+/* ── Role lens selector (?role=fde|de|ai|ds) ── */
+.role-lens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.9rem;
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.role-lens-label {
+  color: var(--chalk-dim);
+}
+
+.role-btn {
+  background: none;
+  border: 0;
+  padding: 0 0 2px;
+  color: var(--chalk-dim);
+  cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.role-btn:hover {
+  color: var(--chalk);
+}
+
+.role-btn.is-active {
+  color: var(--acid);
+  border-color: var(--acid);
+  font-weight: 600;
+}
+
+/* ── Interactive Micro-Demos & Why-It-Broke Panels ── */
+.shot-slide--interactive {
+  padding: 0;
+  background: var(--klein-deep);
+  cursor: default;
+}
+
+.shot-frame.is-interactive {
+  cursor: default;
+}
+
+.demo-panel {
+  width: 100%;
+  height: 100%;
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+  color: var(--chalk);
+}
+
+.demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.demo-title {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--chalk-dim);
+}
+
+.demo-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--acid-ink);
+  background: var(--acid);
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.demo-toggle-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.demo-toggle {
+  background: none;
+  border: 1px solid var(--chalk-faint);
+  border-radius: 999px;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.78rem;
+  color: var(--chalk-dim);
+  cursor: pointer;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease),
+    background-color 140ms var(--ease);
+}
+
+.demo-toggle.is-active {
+  border-color: var(--acid);
+  color: var(--acid);
+  font-weight: 500;
+}
+
+.demo-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.demo-slider-wrap input[type="range"] {
+  width: 100%;
+  accent-color: var(--acid);
+  cursor: pointer;
+}
+
+.demo-policy-name {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-weight: 400;
+  color: var(--chalk);
+}
+
+.demo-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.demo-bar-row {
+  display: grid;
+  grid-template-columns: 7.4rem minmax(0, 1fr) 4.6rem;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.demo-bar-lbl {
+  color: var(--chalk-dim);
+  white-space: nowrap;
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(245, 244, 238, 0.14);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease);
+}
+
+.bar-fill--acid {
+  background: var(--acid);
+}
+
+.bar-fill--chalk {
+  background: var(--chalk);
+}
+
+.bar-fill--dim {
+  background: rgba(245, 244, 238, 0.48);
+}
+
+.demo-bar-val {
+  text-align: right;
+  font-weight: 600;
+  color: var(--chalk);
+  white-space: nowrap;
+}
+
+.demo-note {
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--chalk-dim);
+}
+
+.why-panel {
+  justify-content: flex-start;
+  gap: 1.45rem;
+}
+
+.why-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--chalk-body);
+}
+
+.why-list strong {
+  color: var(--chalk);
+  font-weight: 600;
+}
+
+.why-list em {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--acid);
+}
+
+/* Role-dimmed rows inside All projects */
+.project-row.is-role-dim {
+  opacity: 0.36;
+}
+
+/* ── Writing List & Slide-Over Essay Reader Sheet ── */
+.writing-list {
+  max-height: max(260px, calc(100dvh - 380px));
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--chalk-faint) transparent;
+}
+
+.writing-row {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--chalk-line);
+  padding: 1.15rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 2rem;
+  align-items: baseline;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 160ms var(--ease);
+}
+
+.writing-list:hover .writing-row {
+  opacity: 0.48;
+}
+
+.writing-list .writing-row:hover {
+  opacity: 1;
+}
+
+.writing-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--chalk);
+}
+
+.writing-meta {
+  font-size: 0.82rem;
+  color: var(--acid);
+  white-space: nowrap;
+}
+
+.writing-summary {
+  grid-column: 1 / -1;
+  font-size: 0.92rem;
+  color: var(--chalk-dim);
+  max-width: 66ch;
+  line-height: 1.5;
+}
+
+/* Reader sheet */
+.reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(0, 18, 66, 0.58);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease);
+}
+
+.reader-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.reader-sheet {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: min(680px, calc(100% - 24px));
+  z-index: 220;
+  background: #ffffff;
+  color: #111216;
+  border-radius: 10px;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  overflow-y: auto;
+  transform: translateX(106%);
+  transition: transform 320ms var(--spring);
+  box-shadow: -20px 0 60px rgba(0, 12, 48, 0.35);
+}
+
+.reader-sheet.is-open {
+  transform: translateX(0);
+}
+
+.reader-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(17, 18, 22, 0.12);
+}
+
+.reader-meta {
+  font-size: 0.82rem;
+  color: #555966;
+}
+
+.reader-close {
+  background: none;
+  border: 1px solid rgba(17, 18, 22, 0.18);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #111216;
+  cursor: pointer;
+}
+
+.reader-close:hover {
+  background: #002fa7;
+  border-color: #002fa7;
+  color: #f5f4ee;
+}
+
+.reader-article {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.66;
+  color: #262930;
+}
+
+.reader-article h1 {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 96, "SOFT" 30;
+  font-weight: 400;
+  font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #111216;
+  margin-bottom: 1.15rem;
+}
+
+.reader-article h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  color: #002fa7;
+  margin: 1.75rem 0 0.65rem;
+}
+
+.reader-article p {
+  margin-bottom: 1rem;
+}
+
+.reader-article ul,
+.reader-article ol {
+  margin: 0.5rem 0 1.1rem;
+  padding-left: 1.3rem;
+}
+
+.reader-article ul {
+  list-style: disc;
+}
+
+.reader-article ol {
+  list-style: decimal;
+}
+
+.reader-article li {
+  margin-bottom: 0.45rem;
+}
+
+.reader-article code {
+  background: rgba(0, 47, 167, 0.07);
+  color: #002fa7;
+  padding: 0.04rem 0.24rem;
+  border-radius: 3px;
+  font-size: 0.94em;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.reader-article a {
+  color: #002fa7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shot-expand.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ── Fullscreen Capture Lightbox ── */

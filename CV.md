@@ -40,6 +40,46 @@ Tutored high-school students through calculus, linear algebra, mechanics and ele
 
 ## Projects
 
+### Clinical Document Intelligence
+
+Clinical AI · FHIR R4 · Conformal Risk Control · Oct 2026 – present
+
+<https://github.com/gonzalo-cruz/clinical-doc-intelligence>
+
+Turns Spanish and English hospital discharge summaries and real clinical case reports into validated FHIR R4 resources with official CIE-10-ES codes and per-stratum Mondrian conformal risk control behind a live FastAPI workbench on Azure.
+
+- Doubled end-to-end CIE-10-ES exact micro F1 on 250 real CodiEsp dev case reports (20.0% → 40.8%, paired bootstrap +20.79 pp, p = 0.0000) with hybrid BM25 + multilingual dense embeddings, ONNX cross-encoder, and constrained LLM candidate selection.
+- Replaced static synthetic calibration (0.445 OOD AUC, 79.76% critical miss at α = 0.10) with refitted coder-v2 + Mondrian Conformal Risk Control (0.895 AUC, 91.43% coverage at α = 0.10, 0 dev/test leakage).
+- Shipped production serving with verbatim [start:end] evidence grounding (250/250 valid), API-key auth, rate limiting, daily EUR spend circuit breaker, MLflow @production bundle registry, Helm, and Terraform on Azure Container Apps.
+
+Keywords: Python, FastAPI, FHIR R4, CIE-10-ES, ONNX, MLflow, Terraform, Azure
+
+### Iberian Supply Chain Disruption Control Tower
+
+Data Engineering · Optimization · LLM Systems · Nov 2026 – present
+
+<https://github.com/gonzalo-cruz/control-tower>
+
+Autonomous closed-loop neuro-symbolic control tower for simulated B2B industrial disruptions across 18 Spain and Portugal hubs. Five public Spanish/EU APIs trigger 72h cascades; a time-expanded OR-Tools MILP exposes binding shadow prices and IIS conflicts while a bbox-grounded LangGraph RAG unlocks Force Majeure waivers by proven EUR ROI.
+
+- Enforced an import-boundary rule so LLMs never do optimization or legal-threshold math: all 72h flow balance, ADR Class 3, Scope 3 carbon, and Force Majeure checks stay pure Python + OR-Tools (100% valid across 30/30 dev and 15/15 golden incidents, 0.0% optimality gap).
+- Built checkpointed time-travel forking at evidence_join with zero SQL/RAG re-executions (fork p95 = 169.96 ms < 300 ms) and verified 100% PyMuPDF bbox citation faithfulness across 1,174 verbatim spans (F1 = 1.0000, 0 critical FN).
+- Hardened JSON gate parsing after pre-fix ablation showed 32/52 (61.5%) raw-schema fallbacks on DeepSeek; caught 6/6 injected chaos faults (HTTP 500 feed outage, schema drift, SQL retry, duplicate ERP commit, INFEASIBLE rescue).
+
+Keywords: Python, OR-Tools, LangGraph, Delta Lake, DuckDB, dbt, PostgreSQL, FastAPI, Next.js
+
+### Neuro Tumor Board
+
+Clinical AI · Neuro-symbolic Systems · Dec 2026 – present · in build
+
+<https://github.com/gonzalo-cruz>
+
+Neuro-symbolic clinical decision support copilot for glioblastoma surveillance under RANO 2.0, anchored on Orthanc DICOMweb and HAPI FHIR R4. Every claim cites a FHIR resource or DICOM slice.
+
+- Combines MONAI BraTS segmentation, delta-radiomics with calibrated LightGBM and MAPIE cross-conformal abstention, local Qwen2.5-3B QLoRA extraction, and a LangGraph adversarial debate.
+
+Keywords: Python, MONAI, LightGBM, MAPIE, LangGraph, Orthanc DICOMweb, FHIR R4
+
 ### TripAdvisor Restaurants Pipeline
 
 Data Engineering / MLOps · Sep 2025 – Jan 2026
@@ -122,20 +162,6 @@ Churn prediction on 10,000 customers with Naive Bayes, AdaBoost and K-NN impleme
 
 Keywords: R, Naive Bayes, AdaBoost, K-NN, PCA, K-Means
 
-### Cross-Lingual Cultural Sentiment Study
-
-NLP Research · Jun 2024 – May 2027 · phases 1–2 done
-
-<https://github.com/gonzalo-cruz>
-
-Whether Chinese, Spanish and English communities express sentiment differently about the same tech products, and how much of any measured asymmetry is culture rather than model bias.
-
-- Fine-tuned XLM-R on Reddit corpora in all three languages — six tracked MLflow runs — with back-translations and per-language gold sets, so the analysis can attribute asymmetry to culture instead of to the model.
-- Pipeline is tested (56 tests green); the remaining work is the analysis phase: per-language slices and error analysis rather than one aggregate score.
-- Third research question is whether Chinese subword tokenisation distorts sentiment predictions.
-
-Keywords: XLM-R, PyTorch, Hugging Face, Polars, MLflow, Evaluation
-
 ### Final Degree Thesis — ANN over multimodal data
 
 Thesis (TFG) · 15 ECTS · Sep 2026 – Jun 2027 · in progress
@@ -197,9 +223,9 @@ Sep 2020 – Jun 2023 · transferred
 
 ## Skills
 - **Programming:** Python, R, SQL, C, Bash
-- **Data engineering:** Airflow, Kafka, PySpark, Hadoop, Docker, Polars, DuckDB, FastAPI
-- **Modeling:** PyTorch, scikit-learn, XGBoost, MLflow, mgcv, Hugging Face, LLM fine-tuning
-- **Tools:** Git / GitHub, Linux, React / Vite, LaTeX, Claude Code (agentic)
+- **Data engineering:** Airflow, Kafka, PySpark, Delta Lake, dbt, DuckDB, Polars, PostgreSQL, FastAPI, Docker
+- **AI & modeling:** PyTorch, ONNX, scikit-learn, XGBoost, LangGraph, Conformal Prediction, OR-Tools, MLflow, mgcv
+- **Infra & tools:** Git / GitHub, Terraform, Azure, Linux, Next.js / React, LaTeX
 - **Spoken:** Spanish — native, English — C2, German — B1, Chinese — HSK3
 
 ## Languages
@@ -213,6 +239,6 @@ Sep 2020 – Jun 2023 · transferred
 
 ---
 
-Canonical source: cv.toml · updated 2026-10-21 · v1.1
+Canonical source: cv.toml · updated 2026-12-27 · v1.2
 Interactive version: https://gonzalo-cruz.github.io/portfolio/cv/
 PDF: https://gonzalo-cruz.github.io/portfolio/CV.pdf

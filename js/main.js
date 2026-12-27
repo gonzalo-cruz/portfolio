@@ -503,15 +503,23 @@
     return { onSpin, onDrag, onNudge, onSection };
   })();
 
-  // ── Hash deep links (#about, #cdi, #control-tower, ...) ──
+  // ── Hash deep links (#about, #cdi, #writing/slug, ...) ──
+  function readHash() {
+    const raw = window.location.hash.replace(/^#/, "").trim();
+    if (!raw) return { idx: -1, postSlug: null };
+    if (raw.startsWith("writing/")) {
+      return { idx: stopKeys.indexOf("writing"), postSlug: raw.slice(8) };
+    }
+    return { idx: stopKeys.indexOf(raw), postSlug: null };
+  }
+
   function readHashIndex() {
-    const hash = window.location.hash.replace(/^#/, "").trim();
-    if (!hash) return -1;
-    return stopKeys.indexOf(hash);
+    return readHash().idx;
   }
 
   function syncHash(key, replace = false) {
-    const target = key === "about" ? window.location.pathname + window.location.search : `#${key}`;
+    const search = window.location.search;
+    const target = key === "about" ? window.location.pathname + search : `${window.location.pathname}${search}#${key}`;
     if (key === "about" && !window.location.hash) return;
     if (`#${key}` === window.location.hash) return;
     try {
@@ -583,10 +591,15 @@
 
   window.addEventListener("popstate", () => {
     cancelNudge();
-    const idx = readHashIndex();
+    const { idx, postSlug } = readHash();
     const target = idx >= 0 ? idx : 0;
     if (target !== activeIndex) {
       goToIndex(target, { updateHistory: false });
+    }
+    if (postSlug) {
+      openPost(postSlug, false);
+    } else {
+      closeReader(false);
     }
   });
 
@@ -785,8 +798,13 @@
     { passive: true }
   );
 
-  // ── Keyboard navigation (Arrow keys + Escape in lightbox only) ──
+  // ── Keyboard navigation (Arrow keys + Escape in lightbox/reader only) ──
   document.addEventListener("keydown", (e) => {
+    const reader = document.getElementById("readerSheet");
+    if (reader && reader.classList.contains("is-open")) {
+      if (e.key === "Escape") closeReader();
+      return;
+    }
     const lightbox = document.getElementById("lightbox");
     if (lightbox && lightbox.classList.contains("is-open")) {
       if (e.key === "Escape") closeLightbox();
@@ -814,7 +832,7 @@
     });
   }
 
-  // ── Shot View Switchers (CDI & Control Tower) ──
+  // ── Shot View Switchers (CDI & Control Tower, supporting interactive tabs) ──
   let activeLightboxStage = null;
   let activeLightboxIndex = 0;
 
@@ -829,13 +847,392 @@
       slides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
       tabs.forEach((t, i) => t.classList.toggle("is-active", i === idx));
       stage.dataset.activeIndex = String(idx);
+      const isInteractive = slides[idx]?.dataset.interactive === "true";
+      if (frame) frame.classList.toggle("is-interactive", isInteractive);
+      if (expandBtn) expandBtn.classList.toggle("is-hidden", isInteractive);
     }
 
     tabs.forEach((t, i) => t.addEventListener("click", () => selectShot(i)));
 
-    const open = () => openLightbox(stage, Number(stage.dataset.activeIndex || 0));
-    if (frame) frame.addEventListener("click", open);
+    const open = () => {
+      const idx = Number(stage.dataset.activeIndex || 0);
+      if (slides[idx]?.dataset.interactive === "true") return;
+      // Map slide index to image-only list inside lightbox
+      openLightbox(stage, idx);
+    };
+    if (frame) frame.addEventListener("click", (e) => {
+      if (e.target.closest(".demo-panel")) return;
+      open();
+    });
     if (expandBtn) expandBtn.addEventListener("click", open);
+  });
+
+  // ── Interactive CDI α-policy Explorer (real CodiEsp dev metrics) ──
+  const CDI_POLICIES = [
+    {
+      name: "V1 static calibrated-lr-v1 (α = 0.10)",
+      miss: 79.76,
+      review: 0.1,
+      cov: "20.24% (FAIL)",
+      note: "2,796 fields. Synthetic calibration collapsed out of distribution on real Spanish clinical prose.",
+    },
+    {
+      name: "V2 deployed coded-only policy",
+      miss: 15.06,
+      review: 50.1,
+      cov: "84.94% · 69.8% prec.",
+      note: "1,813 coded mentions. 49.9% auto-accepted while escalating ambiguous codes to a human reviewer.",
+    },
+    {
+      name: "V2 Mondrian CRC (α = 0.10)",
+      miss: 8.57,
+      review: 71.6,
+      cov: "91.43% cov.",
+      note: "3,184 fields. Guarantees per-stratum coverage on real Spanish prose with zero dev/test leakage.",
+    },
+    {
+      name: "V2 least-review at ≤ 2% miss (α = 0.025)",
+      miss: 1.92,
+      review: 89.0,
+      cov: "98.08% cov.",
+      note: "3,184 fields. Cuts critical miss under 2% while still automating 11% of high-confidence fields.",
+    },
+    {
+      name: "V1 fail-safe (manual review)",
+      miss: 0.0,
+      review: 100.0,
+      cov: "100.00% cov.",
+      note: "2,796 fields. Zero risk only because zero fields are automated.",
+    },
+  ];
+
+  const cdiSlider = document.getElementById("cdiAlphaSlider");
+  if (cdiSlider) {
+    const updateCdiDemo = () => {
+      const p = CDI_POLICIES[Number(cdiSlider.value)];
+      if (!p) return;
+      document.getElementById("cdiPolicyName").textContent = p.name;
+      document.getElementById("cdiCovBadge").textContent = p.cov;
+      document.getElementById("cdiMissBar").style.width = `${p.miss}%`;
+      document.getElementById("cdiMissVal").textContent = `${p.miss.toFixed(2)}%`;
+      document.getElementById("cdiRevBar").style.width = `${p.review}%`;
+      document.getElementById("cdiRevVal").textContent = `${p.review.toFixed(1)}%`;
+      document.getElementById("cdiNote").textContent = p.note;
+    };
+    cdiSlider.addEventListener("input", () => {
+      playTick(1180);
+      updateCdiDemo();
+    });
+    updateCdiDemo();
+  }
+
+  // ── Interactive Control Tower Counterfactual ROI Explorer (replays-bundle.json) ──
+  const CT_SCENARIOS = {
+    s1: {
+      badge: "+€64,000 ROI",
+      max: 184200,
+      bars: [
+        { label: "Sin Acción", val: 184200, display: "€184.2k", cls: "bar-fill--dim" },
+        { label: "MILP Baseline", val: 132640.03, display: "€132.6k", cls: "bar-fill--chalk" },
+        { label: "Clause 11.3 FM", val: 68640.03, display: "€68.6k", cls: "bar-fill--acid" },
+      ],
+      note: "Clause 11.3 Force Majeure (€0 fee) verified via SHA-256 Open-Meteo marine telemetry hash.",
+    },
+    s4: {
+      badge: "+€243,753 ROI",
+      max: 405935.63,
+      bars: [
+        { label: "Blocked (IIS)", val: 405935.63, display: "€405.9k", cls: "bar-fill--dim" },
+        { label: "Clause 9.2", val: 162182.27, display: "€162.2k", cls: "bar-fill--acid" },
+      ],
+      note: "Operator bans caused INFEASIBLE. Emergency spot charter (€5,900 fee) rescues feasibility at 42.3× ROI.",
+    },
+  };
+
+  function renderCtScenario(key) {
+    const scn = CT_SCENARIOS[key];
+    const barsEl = document.getElementById("ctBars");
+    if (!scn || !barsEl) return;
+    document.getElementById("ctRoiBadge").textContent = scn.badge;
+    document.getElementById("ctNote").textContent = scn.note;
+    barsEl.innerHTML = scn.bars
+      .map(
+        (b) => `<div class="demo-bar-row">
+          <span class="demo-bar-lbl">${b.label}</span>
+          <div class="bar-track"><div class="bar-fill ${b.cls}" style="width:${(
+          (b.val / scn.max) *
+          100
+        ).toFixed(1)}%"></div></div>
+          <span class="demo-bar-val">${b.display}</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  document.querySelectorAll("[data-ct-scn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTick(1140);
+      document
+        .querySelectorAll("[data-ct-scn]")
+        .forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      renderCtScenario(btn.dataset.ctScn);
+    });
+  });
+  renderCtScenario("s1");
+
+  // ── Role Lens (?role=fde|de|ai|ds) ──
+  const ROLE_COPY = {
+    all: `Machine learning is mostly plumbing, and the model is rarely the hard part. I build the pipelines, retrieval systems, and evaluation harnesses that keep systems <em>honest when they break</em>.`,
+    fde: `I ship end-to-end operational AI systems directly against messy constraints: live telemetry, legal contracts, HITL escalation, and <em>proven ROI over chat demos</em>.`,
+    de: `Production data engineering first: Airflow, Kafka, PySpark, Delta Lake, dbt, and DuckDB — pipelines with <em>chaos tests and zero-recompute forks</em>.`,
+    ai: `Applied AI engineering built around evals and abstention: Mondrian conformal risk control, bbox-grounded RAG, LangGraph state machines, and <em>hard cost budgets</em>.`,
+    ds: `Statistical rigor over hype: paired bootstrap evaluation, out-of-distribution calibration, GAMs on zero-inflated data, and <em>algorithms derived from first principles</em>.`,
+  };
+
+  const ROLE_PROJECTS = {
+    fde: [
+      "Clinical Document Intelligence",
+      "Iberian Supply Chain Control Tower",
+      "TripAdvisor Restaurants Pipeline",
+      "Neuro Tumor Board",
+    ],
+    de: [
+      "Iberian Supply Chain Control Tower",
+      "TripAdvisor Restaurants Pipeline",
+      "Real-Time Hashtag Trending",
+      "Hadoop Sentiment Analysis",
+      "Clinical Document Intelligence",
+    ],
+    ai: [
+      "Clinical Document Intelligence",
+      "Iberian Supply Chain Control Tower",
+      "Neuro Tumor Board",
+    ],
+    ds: [
+      "Clinical Document Intelligence",
+      "Stroke Risk Prediction",
+      "Bank Customer Churn",
+      "Forest Fire Prediction",
+      "Whitehead Sample Size Analysis",
+      "Time Series Analysis with SARIMA",
+    ],
+  };
+
+  const projectListEl = document.querySelector(".project-list");
+  const originalProjectOrder = [...document.querySelectorAll(".project-row")];
+
+  function applyRole(role, updateUrl = true) {
+    const valid = Object.keys(ROLE_COPY).includes(role) ? role : "all";
+    const ledeEl = document.getElementById("aboutLede");
+    if (ledeEl) ledeEl.innerHTML = ROLE_COPY[valid];
+
+    document.querySelectorAll(".role-btn").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.role === valid);
+    });
+
+    if (projectListEl) {
+      if (valid === "all") {
+        originalProjectOrder.forEach((row) => {
+          row.classList.remove("is-role-dim");
+          projectListEl.appendChild(row);
+        });
+      } else {
+        const preferred = ROLE_PROJECTS[valid] || [];
+        const sorted = [...originalProjectOrder].sort((a, b) => {
+          const na = a.querySelector(".project-name")?.textContent.trim() || "";
+          const nb = b.querySelector(".project-name")?.textContent.trim() || "";
+          const ia = preferred.indexOf(na);
+          const ib = preferred.indexOf(nb);
+          const sa = ia === -1 ? 999 : ia;
+          const sb = ib === -1 ? 999 : ib;
+          return sa - sb;
+        });
+        sorted.forEach((row) => {
+          const name = row.querySelector(".project-name")?.textContent.trim() || "";
+          row.classList.toggle("is-role-dim", !preferred.includes(name));
+          projectListEl.appendChild(row);
+        });
+      }
+    }
+
+    if (updateUrl) {
+      try {
+        const url = new URL(window.location.href);
+        if (valid === "all") {
+          url.searchParams.delete("role");
+        } else {
+          url.searchParams.set("role", valid);
+        }
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      } catch {
+        // ignore URL update issues on file://
+      }
+    }
+  }
+
+  document.querySelectorAll(".role-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTick(1160);
+      applyRole(btn.dataset.role);
+    });
+  });
+
+  // ── Writing / Blog (zero-build Markdown loader + Reading Sheet) ──
+  const writingListEl = document.getElementById("writingList");
+  const readerBackdrop = document.getElementById("readerBackdrop");
+  const readerSheet = document.getElementById("readerSheet");
+  const readerMeta = document.getElementById("readerMeta");
+  const readerArticle = document.getElementById("readerArticle");
+  const readerClose = document.getElementById("readerClose");
+  let postsCache = [];
+
+  function escHtml(s) {
+    return s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function inlineMd(text) {
+    let out = escHtml(text);
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    out = out.replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener">$1</a>'
+    );
+    return out;
+  }
+
+  function renderMarkdown(md) {
+    const lines = md.replace(/\r\n/g, "\n").split("\n");
+    const html = [];
+    let listTag = null;
+    const closeList = () => {
+      if (listTag) {
+        html.push(`</${listTag}>`);
+        listTag = null;
+      }
+    };
+
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) {
+        closeList();
+        continue;
+      }
+      if (line.startsWith("## ")) {
+        closeList();
+        html.push(`<h2>${inlineMd(line.slice(3))}</h2>`);
+      } else if (line.startsWith("# ")) {
+        closeList();
+        html.push(`<h1>${inlineMd(line.slice(2))}</h1>`);
+      } else if (/^[-*]\s+/.test(line)) {
+        if (listTag !== "ul") {
+          closeList();
+          listTag = "ul";
+          html.push("<ul>");
+        }
+        html.push(`<li>${inlineMd(line.replace(/^[-*]\s+/, ""))}</li>`);
+      } else if (/^\d+\.\s+/.test(line)) {
+        if (listTag !== "ol") {
+          closeList();
+          listTag = "ol";
+          html.push("<ol>");
+        }
+        html.push(`<li>${inlineMd(line.replace(/^\d+\.\s+/, ""))}</li>`);
+      } else {
+        closeList();
+        html.push(`<p>${inlineMd(line)}</p>`);
+      }
+    }
+    closeList();
+    return html.join("");
+  }
+
+  async function loadPosts() {
+    if (!writingListEl) return [];
+    try {
+      const res = await fetch("writing/posts.json");
+      if (!res.ok) return [];
+      postsCache = await res.json();
+      writingListEl.innerHTML = postsCache
+        .map(
+          (post) => `<button class="writing-row" type="button" data-slug="${escHtml(
+            post.slug
+          )}">
+            <span class="writing-title">${escHtml(post.title)}</span>
+            <span class="writing-meta">${escHtml(post.date)} · ${escHtml(
+            post.readTime
+          )}</span>
+            <span class="writing-summary">${escHtml(post.summary)}</span>
+          </button>`
+        )
+        .join("");
+      writingListEl.querySelectorAll(".writing-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          playTick(1200);
+          openPost(row.dataset.slug, true);
+        });
+      });
+      return postsCache;
+    } catch {
+      return [];
+    }
+  }
+
+  async function openPost(slug, updateHash = true) {
+    if (!readerSheet || !readerBackdrop || !readerArticle) return;
+    if (!postsCache.length) await loadPosts();
+    const post = postsCache.find((p) => p.slug === slug);
+    if (!post) return;
+
+    if (readerMeta) {
+      readerMeta.textContent = `${post.topic} · ${post.date} · ${post.readTime}`;
+    }
+    readerArticle.innerHTML = "<p>Loading...</p>";
+    readerSheet.classList.add("is-open");
+    readerBackdrop.classList.add("is-open");
+    readerSheet.setAttribute("aria-hidden", "false");
+    readerSheet.scrollTop = 0;
+
+    if (updateHash) {
+      syncHash(`writing/${slug}`);
+    }
+
+    try {
+      const res = await fetch(post.file);
+      const md = await res.text();
+      readerArticle.innerHTML = renderMarkdown(md);
+    } catch {
+      readerArticle.innerHTML = "<p>Could not load note.</p>";
+    }
+    if (readerClose) readerClose.focus();
+  }
+
+  function closeReader(updateHash = true) {
+    if (!readerSheet || !readerBackdrop) return;
+    if (!readerSheet.classList.contains("is-open")) return;
+    readerSheet.classList.remove("is-open");
+    readerBackdrop.classList.remove("is-open");
+    readerSheet.setAttribute("aria-hidden", "true");
+    if (updateHash && window.location.hash.startsWith("#writing/")) {
+      syncHash(stopKeys[activeIndex] || "about", true);
+    }
+  }
+
+  if (readerClose) readerClose.addEventListener("click", () => closeReader(true));
+  if (readerBackdrop)
+    readerBackdrop.addEventListener("click", () => closeReader(true));
+
+  document.querySelectorAll("[data-open-post]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTick(1200);
+      openPost(btn.dataset.openPost, true);
+    });
   });
 
   // ── Fullscreen Lightbox ──
@@ -847,9 +1244,13 @@
   const lightboxPrev = document.getElementById("lightboxPrev");
   const lightboxNext = document.getElementById("lightboxNext");
 
+  function imageSlidesOf(stage) {
+    return [...stage.querySelectorAll(".shot-slide:not([data-interactive])")];
+  }
+
   function renderLightbox() {
     if (!activeLightboxStage || !lightbox) return;
-    const slides = [...activeLightboxStage.querySelectorAll(".shot-slide")];
+    const slides = imageSlidesOf(activeLightboxStage);
     const slide = slides[activeLightboxIndex];
     if (!slide) return;
     const img = slide.querySelector("img");
@@ -869,8 +1270,10 @@
 
   function openLightbox(stage, idx) {
     if (!lightbox) return;
+    const imgs = imageSlidesOf(stage);
+    if (!imgs.length) return;
     activeLightboxStage = stage;
-    activeLightboxIndex = idx;
+    activeLightboxIndex = Math.max(0, Math.min(imgs.length - 1, idx));
     renderLightbox();
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
@@ -886,7 +1289,7 @@
 
   function stepLightbox(delta) {
     if (!activeLightboxStage) return;
-    const len = activeLightboxStage.querySelectorAll(".shot-slide").length;
+    const len = imageSlidesOf(activeLightboxStage).length;
     activeLightboxIndex = (activeLightboxIndex + delta + len) % len;
     playTick();
     renderLightbox();
@@ -956,14 +1359,24 @@
     });
   });
 
-  // ── Initial stop from URL hash + subtle intro nudge on default landing ──
-  const initialIdx = readHashIndex();
-  setStep(initialIdx >= 0 ? initialIdx : 0, {
+  // ── Initial stop, ?role lens, writing manifest & intro nudge ──
+  const params = new URLSearchParams(window.location.search);
+  const initialRole = (params.get("role") || "all").toLowerCase();
+  applyRole(initialRole, false);
+
+  const initialHash = readHash();
+  setStep(initialHash.idx >= 0 ? initialHash.idx : 0, {
     silent: true,
     updateHistory: false,
   });
 
-  if (initialIdx < 0 && !reducedMotion && wheel) {
+  loadPosts().then(() => {
+    if (initialHash.postSlug) {
+      openPost(initialHash.postSlug, false);
+    }
+  });
+
+  if (initialHash.idx < 0 && !reducedMotion && wheel) {
     nudgeTimers.push(
       setTimeout(() => {
         if (userInteracted || dragging) return;

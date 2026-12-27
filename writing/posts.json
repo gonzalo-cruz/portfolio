@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "mondrian-conformal-clinical-coding",
+    "title": "Why plain conformal prediction hides critical clinical failures",
+    "date": "2026-12",
+    "topic": "Clinical AI · Calibration",
+    "readTime": "4 min",
+    "summary": "Notes from shipping Clinical Document Intelligence v2: why marginal coverage fails on degraded hospital notes and how refitting on 150 real CodiEsp notes fixed an OOD collapse.",
+    "file": "writing/mondrian-conformal-clinical-coding.md"
+  },
+  {
+    "slug": "llms-never-do-optimization-math",
+    "title": "Why LLMs never touch the solver in Control Tower",
+    "date": "2026-12",
+    "topic": "AI Systems · Optimization",
+    "readTime": "4 min",
+    "summary": "Separating probabilistic extraction from deterministic OR-Tools math, fixing a 61.5% raw-JSON fallback failure, and forking checkpoints in 169 ms with zero recomputation.",
+    "file": "writing/llms-never-do-optimization-math.md"
+  }
+]

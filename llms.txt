@@ -1,6 +1,6 @@
 # Gonzalo Cruz Gómez
 
-> Final-year Data Science & Engineering student at Universidad Rey Juan Carlos (Madrid, graduating June 2027), currently interning on Repsol's Data Intelligence Platform team. Builds data systems end to end — orchestration, streaming, and the evaluation that keeps models honest. Founder of Asociación Datalab. Three years of Telecommunications Engineering at UC3M before switching to data.
+> Final-year Data Science & Engineering student at Universidad Rey Juan Carlos (Madrid, graduating June 2027), currently interning on Repsol's Data Intelligence Platform team. Builds data and AI systems end to end — orchestration, streaming, optimization, and the evaluation that keeps models honest. Founder of Asociación Datalab. Three years of Telecommunications Engineering at UC3M before switching to data.
 
 This file exists so agents can find the structured version of this profile
 without scraping HTML. Everything below is stable and generated from one
@@ -19,10 +19,14 @@ typeset by hand and may lag by a revision.
 
 ## Portfolio
 
-- [Portfolio](https://gonzalo-cruz.github.io/portfolio/): projects, stack, current work.
+- [Portfolio](https://gonzalo-cruz.github.io/portfolio/): projects, interactive eval/ROI demos, writing, stack, current work.
+- Role-focused views: `?role=fde`, `?role=de`, `?role=ai`, `?role=ds`.
 
 ## Selected projects
 
+- [Clinical Document Intelligence](https://github.com/gonzalo-cruz/clinical-doc-intelligence): ES/EN discharge summaries to validated FHIR R4 + CIE-10-ES codes with Mondrian conformal risk control. 2× exact F1 on 250 real CodiEsp dev notes (20.0% → 40.8%), 0.895 OOD AUC, 91.43% coverage at α = 0.10. Live demo: https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/
+- [Iberian Supply Chain Disruption Control Tower](https://github.com/gonzalo-cruz/control-tower): closed-loop 72h B2B disruption twin across 18 Iberian hubs. OR-Tools MILP + LangGraph bbox-grounded legal RAG, 169.96 ms fork p95 with zero SQL/RAG re-runs, 100% citation faithfulness across 1,174 spans, 6/6 chaos faults caught.
+- [Neuro Tumor Board](https://github.com/gonzalo-cruz): RANO 2.0 glioblastoma follow-up copilot (in build) over Orthanc DICOMweb + HAPI FHIR R4, MONAI segmentation, MAPIE conformal abstention, and LangGraph debate.
 - [TripAdvisor Restaurants Pipeline](https://github.com/gonzalo-cruz/Tripadvisor-restaurants-pipeline): Airflow DAG over 1M+ rows, PySpark KMeans with auto-K, dual Spark Structured Streaming consumers, FastAPI + React app with live SSE scoring.
 - [Stroke Risk Prediction](https://github.com/gonzalo-cruz/Predictive-stroke-analysis): imbalanced binary classification optimised for recall (0.88 recall / 0.84 AUC on a 5% positive class).
 - [Real-Time Hashtag Trending](https://github.com/gonzalo-cruz/real-time-twitter-hashtag-analysis): PySpark DStreams with a five-minute sliding window and an inverse-function reduction.
@@ -38,6 +42,6 @@ typeset by hand and may lag by a revision.
 
 ## Notes
 
-- Availability: junior data, ML/AI engineering and MLOps roles from mid-2027; EU citizen, no sponsorship needed.
-- Languages: Spanish (native), English (C2), German (B1), Chinese (HSK3).
-- Content licence: prose and figures are mine; quote with attribution.
+- Canonical source for the CV is `cv.toml`; `build_cv.py` renders `CV.md`, `cv/cv.json` and `cv/index.html`.
+- `CV.pdf` is built separately from `CV.tex`.
+- Engineering notes live under `writing/` (`writing/posts.json`).

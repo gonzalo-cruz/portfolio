@@ -64,6 +64,70 @@
   ],
   "projects": [
     {
+      "name": "Clinical Document Intelligence",
+      "description": "Turns Spanish and English hospital discharge summaries and real clinical case reports into validated FHIR R4 resources with official CIE-10-ES codes and per-stratum Mondrian conformal risk control behind a live FastAPI workbench on Azure.",
+      "highlights": [
+        "Doubled end-to-end CIE-10-ES exact micro F1 on 250 real CodiEsp dev case reports (20.0% → 40.8%, paired bootstrap +20.79 pp, p = 0.0000) with hybrid BM25 + multilingual dense embeddings, ONNX cross-encoder, and constrained LLM candidate selection.",
+        "Replaced static synthetic calibration (0.445 OOD AUC, 79.76% critical miss at α = 0.10) with refitted coder-v2 + Mondrian Conformal Risk Control (0.895 AUC, 91.43% coverage at α = 0.10, 0 dev/test leakage).",
+        "Shipped production serving with verbatim [start:end] evidence grounding (250/250 valid), API-key auth, rate limiting, daily EUR spend circuit breaker, MLflow @production bundle registry, Helm, and Terraform on Azure Container Apps."
+      ],
+      "keywords": [
+        "Python",
+        "FastAPI",
+        "FHIR R4",
+        "CIE-10-ES",
+        "ONNX",
+        "MLflow",
+        "Terraform",
+        "Azure"
+      ],
+      "url": "https://github.com/gonzalo-cruz/clinical-doc-intelligence",
+      "startDate": "2026-10",
+      "endDate": ""
+    },
+    {
+      "name": "Iberian Supply Chain Disruption Control Tower",
+      "description": "Autonomous closed-loop neuro-symbolic control tower for simulated B2B industrial disruptions across 18 Spain and Portugal hubs. Five public Spanish/EU APIs trigger 72h cascades; a time-expanded OR-Tools MILP exposes binding shadow prices and IIS conflicts while a bbox-grounded LangGraph RAG unlocks Force Majeure waivers by proven EUR ROI.",
+      "highlights": [
+        "Enforced an import-boundary rule so LLMs never do optimization or legal-threshold math: all 72h flow balance, ADR Class 3, Scope 3 carbon, and Force Majeure checks stay pure Python + OR-Tools (100% valid across 30/30 dev and 15/15 golden incidents, 0.0% optimality gap).",
+        "Built checkpointed time-travel forking at evidence_join with zero SQL/RAG re-executions (fork p95 = 169.96 ms < 300 ms) and verified 100% PyMuPDF bbox citation faithfulness across 1,174 verbatim spans (F1 = 1.0000, 0 critical FN).",
+        "Hardened JSON gate parsing after pre-fix ablation showed 32/52 (61.5%) raw-schema fallbacks on DeepSeek; caught 6/6 injected chaos faults (HTTP 500 feed outage, schema drift, SQL retry, duplicate ERP commit, INFEASIBLE rescue)."
+      ],
+      "keywords": [
+        "Python",
+        "OR-Tools",
+        "LangGraph",
+        "Delta Lake",
+        "DuckDB",
+        "dbt",
+        "PostgreSQL",
+        "FastAPI",
+        "Next.js"
+      ],
+      "url": "https://github.com/gonzalo-cruz/control-tower",
+      "startDate": "2026-11",
+      "endDate": ""
+    },
+    {
+      "name": "Neuro Tumor Board",
+      "description": "Neuro-symbolic clinical decision support copilot for glioblastoma surveillance under RANO 2.0, anchored on Orthanc DICOMweb and HAPI FHIR R4. Every claim cites a FHIR resource or DICOM slice.",
+      "highlights": [
+        "Combines MONAI BraTS segmentation, delta-radiomics with calibrated LightGBM and MAPIE cross-conformal abstention, local Qwen2.5-3B QLoRA extraction, and a LangGraph adversarial debate."
+      ],
+      "keywords": [
+        "Python",
+        "MONAI",
+        "LightGBM",
+        "MAPIE",
+        "LangGraph",
+        "Orthanc DICOMweb",
+        "FHIR R4"
+      ],
+      "url": "https://github.com/gonzalo-cruz",
+      "startDate": "2026-12",
+      "endDate": ""
+    },
+    {
       "name": "TripAdvisor Restaurants Pipeline",
       "description": "Full-stack data system over European restaurant data: a five-task Airflow DAG for ETL plus ML plus streaming, a distributed clustering stage, and a web app on top.",
       "highlights": [
@@ -180,26 +244,6 @@
       "endDate": "2025-01"
     },
     {
-      "name": "Cross-Lingual Cultural Sentiment Study",
-      "description": "Whether Chinese, Spanish and English communities express sentiment differently about the same tech products, and how much of any measured asymmetry is culture rather than model bias.",
-      "highlights": [
-        "Fine-tuned XLM-R on Reddit corpora in all three languages — six tracked MLflow runs — with back-translations and per-language gold sets, so the analysis can attribute asymmetry to culture instead of to the model.",
-        "Pipeline is tested (56 tests green); the remaining work is the analysis phase: per-language slices and error analysis rather than one aggregate score.",
-        "Third research question is whether Chinese subword tokenisation distorts sentiment predictions."
-      ],
-      "keywords": [
-        "XLM-R",
-        "PyTorch",
-        "Hugging Face",
-        "Polars",
-        "MLflow",
-        "Evaluation"
-      ],
-      "url": "https://github.com/gonzalo-cruz",
-      "startDate": "2024-06",
-      "endDate": "2027-05"
-    },
-    {
       "name": "Final Degree Thesis — ANN over multimodal data",
       "description": "Final degree thesis on approximate nearest-neighbour search over multimodal data, on an existing algorithm owned by the advising group. Definitive title pending.",
       "highlights": [
@@ -306,35 +350,40 @@
         "Airflow",
         "Kafka",
         "PySpark",
-        "Hadoop",
-        "Docker",
-        "Polars",
+        "Delta Lake",
+        "dbt",
         "DuckDB",
-        "FastAPI"
+        "Polars",
+        "PostgreSQL",
+        "FastAPI",
+        "Docker"
       ]
     },
     {
-      "name": "Modeling",
+      "name": "AI & modeling",
       "level": "",
       "keywords": [
         "PyTorch",
+        "ONNX",
         "scikit-learn",
         "XGBoost",
+        "LangGraph",
+        "Conformal Prediction",
+        "OR-Tools",
         "MLflow",
-        "mgcv",
-        "Hugging Face",
-        "LLM fine-tuning"
+        "mgcv"
       ]
     },
     {
-      "name": "Tools",
+      "name": "Infra & tools",
       "level": "",
       "keywords": [
         "Git / GitHub",
+        "Terraform",
+        "Azure",
         "Linux",
-        "React / Vite",
-        "LaTeX",
-        "Claude Code (agentic)"
+        "Next.js / React",
+        "LaTeX"
       ]
     },
     {
@@ -375,8 +424,8 @@
   ],
   "meta": {
     "canonical": "cv.toml",
-    "updated": "2026-10-21",
-    "version": "1.1",
+    "updated": "2026-12-27",
+    "version": "1.2",
     "availability": "Open to junior data, ML/AI engineering and MLOps roles from mid-2027",
     "generatedBy": "build_cv.py",
     "humanReadable": "https://gonzalo-cruz.github.io/portfolio/cv/",

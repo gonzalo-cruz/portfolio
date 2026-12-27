@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,30..80,400..600;1,9..144,30..80,400..500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=73">
+    <link rel="stylesheet" href="css/styles.css?v=74">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -84,8 +84,16 @@
             <h1 class="hero-name" id="hero-title">Gonzalo Cruz</h1>
             <div class="about-grid">
                 <div class="about-prose">
-                    <p>Machine learning is mostly plumbing, and the model is rarely the hard part. I build the pipelines, retrieval systems, and evaluation harnesses that keep systems <em>honest when they break</em>.</p>
+                    <p id="aboutLede">Machine learning is mostly plumbing, and the model is rarely the hard part. I build the pipelines, retrieval systems, and evaluation harnesses that keep systems <em>honest when they break</em>.</p>
                     <p>At Repsol I intern on the Data Intelligence Platform team; at URJC I am finishing Data Science &amp; Engineering (two academic years completed in one, thesis on multimodal ANN search over PDASC). Before that, three years of telecommunications engineering at UC3M and founding Datalab, URJC’s first data science association.</p>
+                    <div class="role-lens" role="group" aria-label="Tailor view by role">
+                        <span class="role-lens-label">View for</span>
+                        <button class="role-btn is-active" type="button" data-role="all">All</button>
+                        <button class="role-btn" type="button" data-role="fde">FDE</button>
+                        <button class="role-btn" type="button" data-role="de">DE</button>
+                        <button class="role-btn" type="button" data-role="ai">AI</button>
+                        <button class="role-btn" type="button" data-role="ds">DS</button>
+                    </div>
                 </div>
                 <div class="about-side">
                     <p class="about-facts">Repsol Data Intelligence<br>URJC · Graduating June 2027<br>Madrid, Spain</p>
@@ -118,7 +126,7 @@
                         <a class="link-primary" href="https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/" target="_blank" rel="noopener">Live demo</a>
                         <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence" target="_blank" rel="noopener">GitHub</a>
                         <a href="https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/paper/paper.pdf" target="_blank" rel="noopener">Paper</a>
-                        <a href="https://gonzalo-cruz.github.io/clinical-doc-intelligence/" target="_blank" rel="noopener">Benchmark</a>
+                        <button type="button" data-open-post="mondrian-conformal-clinical-coding">Read note</button>
                     </div>
                 </div>
 
@@ -133,12 +141,52 @@
                         <div class="shot-slide shot-slide--phone" data-label="Mobile Replay (390px)">
                             <img src="images/clinical-doc-intelligence/workbench-phone.png" width="390" height="844" loading="lazy" decoding="async" alt="Clinical Document Intelligence workbench on mobile.">
                         </div>
+                        <div class="shot-slide shot-slide--interactive" data-label="Explore α policy" data-interactive="true">
+                            <div class="demo-panel" id="cdiDemo">
+                                <div class="demo-head">
+                                    <span class="demo-title">CodiEsp dev · 250 real notes</span>
+                                    <span class="demo-pill" id="cdiCovBadge">91.43% cov.</span>
+                                </div>
+                                <div class="demo-slider-wrap">
+                                    <input type="range" id="cdiAlphaSlider" min="0" max="4" step="1" value="2" aria-label="Select operating policy on CodiEsp dev">
+                                    <div class="demo-policy-name" id="cdiPolicyName">V2 Mondrian CRC (α = 0.10)</div>
+                                </div>
+                                <div class="demo-bars">
+                                    <div class="demo-bar-row">
+                                        <span class="demo-bar-lbl">Critical miss</span>
+                                        <div class="bar-track"><div class="bar-fill bar-fill--acid" id="cdiMissBar" style="width:8.57%"></div></div>
+                                        <span class="demo-bar-val" id="cdiMissVal">8.57%</span>
+                                    </div>
+                                    <div class="demo-bar-row">
+                                        <span class="demo-bar-lbl">Human review</span>
+                                        <div class="bar-track"><div class="bar-fill bar-fill--chalk" id="cdiRevBar" style="width:71.6%"></div></div>
+                                        <span class="demo-bar-val" id="cdiRevVal">71.6%</span>
+                                    </div>
+                                </div>
+                                <p class="demo-note" id="cdiNote">3,184 fields. Guarantees per-stratum coverage on real Spanish prose with zero dev/test leakage.</p>
+                            </div>
+                        </div>
+                        <div class="shot-slide shot-slide--interactive" data-label="Why it broke" data-interactive="true">
+                            <div class="demo-panel why-panel">
+                                <div class="demo-head">
+                                    <span class="demo-title">Failure mode · V1 → V2</span>
+                                    <span class="demo-pill">OOD collapse</span>
+                                </div>
+                                <ul class="why-list">
+                                    <li><strong>What broke:</strong> Synthetic-calibrated <em>calibrated-lr-v1</em> collapsed to <strong>0.445 AUC</strong> and <strong>79.76% critical miss</strong> on real CodiEsp prose because it latched onto formatting cues.</li>
+                                    <li><strong>Fix:</strong> Domain-agnostic <em>coder-v2</em> refit on 150 CodiEsp train notes (zero dev leakage) + stratified Mondrian CRC over quality × criticality.</li>
+                                    <li><strong>Measured gate:</strong> <strong>0.895 AUC</strong>, <strong>91.43% coverage</strong> at α = 0.10, and 250/250 valid grounded FHIR R4 docs.</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                     <div class="shot-bar">
                         <div class="shot-tabs">
                             <button class="shot-tab is-active" type="button">Workbench</button>
                             <button class="shot-tab" type="button">Benchmark</button>
                             <button class="shot-tab" type="button">Mobile</button>
+                            <button class="shot-tab" type="button">Explore α</button>
+                            <button class="shot-tab" type="button">Why it broke</button>
                         </div>
                         <button class="shot-expand" type="button">Fullscreen</button>
                     </div>
@@ -164,6 +212,7 @@
                     </div>
                     <div class="inline-links">
                         <a class="link-primary" href="https://github.com/gonzalo-cruz/control-tower" target="_blank" rel="noopener">GitHub</a>
+                        <button type="button" data-open-post="llms-never-do-optimization-math">Read note</button>
                     </div>
                 </div>
 
@@ -178,12 +227,40 @@
                         <div class="shot-slide" data-label="Forensics Chaos Matrix">
                             <img src="images/control-tower/workbench-chaos.png" width="1440" height="900" loading="lazy" decoding="async" alt="Forensics Workbench showing six chaos tests passing.">
                         </div>
+                        <div class="shot-slide shot-slide--interactive" data-label="Explore ROI" data-interactive="true">
+                            <div class="demo-panel" id="ctDemo">
+                                <div class="demo-head">
+                                    <div class="demo-toggle-group" role="group" aria-label="Select replay scenario">
+                                        <button class="demo-toggle is-active" type="button" data-ct-scn="s1">S1 Cartagena</button>
+                                        <button class="demo-toggle" type="button" data-ct-scn="s4">S4 Huelva IIS</button>
+                                    </div>
+                                    <span class="demo-pill" id="ctRoiBadge">+€64,000 ROI</span>
+                                </div>
+                                <div class="demo-bars" id="ctBars"></div>
+                                <p class="demo-note" id="ctNote">Clause 11.3 Force Majeure (€0 fee) verified via SHA-256 Open-Meteo marine telemetry hash.</p>
+                            </div>
+                        </div>
+                        <div class="shot-slide shot-slide--interactive" data-label="Why it broke" data-interactive="true">
+                            <div class="demo-panel why-panel">
+                                <div class="demo-head">
+                                    <span class="demo-title">Ablation · Pre-fix vs Hardened</span>
+                                    <span class="demo-pill">0/52 fallback</span>
+                                </div>
+                                <ul class="why-list">
+                                    <li><strong>What broke:</strong> Raw generative JSON output caused DeepSeek to fall back on <strong>32/52 (61.5%)</strong> gate decisions at <strong>15.32 s p95</strong> latency.</li>
+                                    <li><strong>Fix:</strong> Hardened schema parser + import-boundary test banning LLM/DB imports inside <em>domain/</em> so OR-Tools owns 100% of math.</li>
+                                    <li><strong>Measured gate:</strong> <strong>0/52 fallbacks</strong>, calibrated System 1 gate <strong>39× faster p95</strong> (0.24 s vs 9.34 s), and <strong>6/6 chaos faults</strong> caught.</li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                     <div class="shot-bar">
                         <div class="shot-tabs">
                             <button class="shot-tab is-active" type="button">2.5D Map</button>
                             <button class="shot-tab" type="button">Ghost vs Fork</button>
                             <button class="shot-tab" type="button">Chaos Matrix</button>
+                            <button class="shot-tab" type="button">Explore ROI</button>
+                            <button class="shot-tab" type="button">Why it broke</button>
                         </div>
                         <button class="shot-expand" type="button">Fullscreen</button>
                     </div>
@@ -369,7 +446,15 @@
             </div>
         </section>
 
-        <!-- 05: Experience -->
+        <!-- 05: Writing / Notes -->
+        <section class="panel" data-stop="writing" data-label="Writing" aria-labelledby="writing-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="writing-title">Writing</h2>
+            </div>
+            <div class="writing-list" id="writingList"></div>
+        </section>
+
+        <!-- 06: Experience -->
         <section class="panel" data-stop="experience" data-label="Experience" aria-labelledby="exp-title">
             <div class="panel-head">
                 <h2 class="panel-title" id="exp-title">Experience</h2>
@@ -586,7 +671,17 @@
     </div>
 </div>
 
-<script src="js/main.js?v=73"></script>
+<!-- Essay Reading Sheet (chalk-white overlay for writing/ posts) -->
+<div class="reader-backdrop" id="readerBackdrop"></div>
+<aside class="reader-sheet" id="readerSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="readerTitle">
+    <div class="reader-top">
+        <span class="reader-meta" id="readerMeta"></span>
+        <button class="reader-close" id="readerClose" type="button">Close</button>
+    </div>
+    <article class="reader-article" id="readerArticle"></article>
+</aside>
+
+<script src="js/main.js?v=74"></script>
 
 </body>
 </html>
