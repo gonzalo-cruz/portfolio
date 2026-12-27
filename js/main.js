@@ -735,6 +735,8 @@
     stageMain.addEventListener(
       "touchstart",
       (e) => {
+        const reader = document.getElementById("readerSheet");
+        if (reader && reader.classList.contains("is-open")) return;
         const lightbox = document.getElementById("lightbox");
         if (lightbox && lightbox.classList.contains("is-open")) return;
         if (e.touches.length !== 1) return;
@@ -767,11 +769,13 @@
     );
   }
 
-  // ── Mouse wheel turns the dial (unless scrolling inside a scrollable list) ──
+  // ── Mouse wheel turns the dial (unless lightbox/reader open or scrolling inner list) ──
   let wheelLock = false;
   window.addEventListener(
     "wheel",
     (e) => {
+      const reader = document.getElementById("readerSheet");
+      if (reader && reader.classList.contains("is-open")) return;
       const lightbox = document.getElementById("lightbox");
       if (lightbox && lightbox.classList.contains("is-open")) return;
 
@@ -867,63 +871,121 @@
     if (expandBtn) expandBtn.addEventListener("click", open);
   });
 
-  // ── Interactive CDI α-policy Explorer (real CodiEsp dev metrics) ──
-  const CDI_POLICIES = [
-    {
-      name: "V1 static calibrated-lr-v1 (α = 0.10)",
-      miss: 79.76,
-      review: 0.1,
-      cov: "20.24% (FAIL)",
-      note: "2,796 fields. Synthetic calibration collapsed out of distribution on real Spanish clinical prose.",
+  // ── Interactive CDI α-policy Explorer (Decoupled Best + CodiEsp Real) ──
+  const CDI_DATASETS = {
+    decoupled: {
+      defaultIdx: 2,
+      revLabel: "Degraded review",
+      items: [
+        {
+          name: "B2 raw extraction + FHIR repair",
+          miss: 36.1,
+          review: 0.0,
+          cov: "63.9% crit.",
+          note: "Degraded dev split (400 ES/EN docs). No conformal routing — 1 in 3 critical errors slips through.",
+        },
+        {
+          name: "B3 Mondrian CRC (uniform α = 0.10)",
+          miss: 21.4,
+          review: 22.4,
+          cov: "78.6% crit.",
+          note: "37,724 fields. Uniform α = 0.10 protects strata equally but leaves critical miss above strict safety budgets.",
+        },
+        {
+          name: "Decoupled Mondrian CRC (α_crit = 0.0075, α_non = 0.10)",
+          miss: 1.46,
+          review: 37.1,
+          cov: "98.54% crit.",
+          note: "70/4,800 degraded critical misses (26.8% combined review). Holds 92.4% non-critical coverage and saves 31.0 pp vs uniform 0.0075.",
+        },
+      ],
     },
-    {
-      name: "V2 deployed coded-only policy",
-      miss: 15.06,
-      review: 50.1,
-      cov: "84.94% · 69.8% prec.",
-      note: "1,813 coded mentions. 49.9% auto-accepted while escalating ambiguous codes to a human reviewer.",
+    codesp: {
+      defaultIdx: 2,
+      revLabel: "Human review",
+      items: [
+        {
+          name: "V1 static calibrated-lr-v1 (α = 0.10)",
+          miss: 79.76,
+          review: 0.1,
+          cov: "20.24% (FAIL)",
+          note: "2,796 fields. Synthetic calibration collapsed out of distribution on real Spanish clinical prose.",
+        },
+        {
+          name: "V2 deployed coded-only policy",
+          miss: 15.06,
+          review: 50.1,
+          cov: "84.94% · 69.8% prec.",
+          note: "1,813 coded mentions. 49.9% auto-accepted while escalating ambiguous codes to a human reviewer.",
+        },
+        {
+          name: "V2 Mondrian CRC (α = 0.10)",
+          miss: 8.57,
+          review: 71.6,
+          cov: "91.43% cov.",
+          note: "3,184 fields. Guarantees per-stratum coverage on real Spanish prose with zero dev/test leakage.",
+        },
+        {
+          name: "V2 least-review at ≤ 2% miss (α = 0.025)",
+          miss: 1.92,
+          review: 89.0,
+          cov: "98.08% cov.",
+          note: "3,184 fields. Cuts critical miss under 2% while still automating 11% of high-confidence fields.",
+        },
+        {
+          name: "V1 fail-safe (manual review)",
+          miss: 0.0,
+          review: 100.0,
+          cov: "100.00% cov.",
+          note: "2,796 fields. Zero risk only because zero fields are automated.",
+        },
+      ],
     },
-    {
-      name: "V2 Mondrian CRC (α = 0.10)",
-      miss: 8.57,
-      review: 71.6,
-      cov: "91.43% cov.",
-      note: "3,184 fields. Guarantees per-stratum coverage on real Spanish prose with zero dev/test leakage.",
-    },
-    {
-      name: "V2 least-review at ≤ 2% miss (α = 0.025)",
-      miss: 1.92,
-      review: 89.0,
-      cov: "98.08% cov.",
-      note: "3,184 fields. Cuts critical miss under 2% while still automating 11% of high-confidence fields.",
-    },
-    {
-      name: "V1 fail-safe (manual review)",
-      miss: 0.0,
-      review: 100.0,
-      cov: "100.00% cov.",
-      note: "2,796 fields. Zero risk only because zero fields are automated.",
-    },
-  ];
+  };
 
+  let activeCdiMode = "decoupled";
   const cdiSlider = document.getElementById("cdiAlphaSlider");
+
+  function renderCdiDemo() {
+    if (!cdiSlider) return;
+    const ds = CDI_DATASETS[activeCdiMode];
+    const p = ds.items[Number(cdiSlider.value)];
+    if (!p) return;
+    document.getElementById("cdiPolicyName").textContent = p.name;
+    document.getElementById("cdiCovBadge").textContent = p.cov;
+    document.getElementById("cdiRevLabel").textContent = ds.revLabel;
+    document.getElementById("cdiMissBar").style.width = `${p.miss}%`;
+    document.getElementById("cdiMissVal").textContent = `${p.miss.toFixed(2)}%`;
+    document.getElementById("cdiRevBar").style.width = `${p.review}%`;
+    document.getElementById("cdiRevVal").textContent = `${p.review.toFixed(1)}%`;
+    document.getElementById("cdiNote").textContent = p.note;
+  }
+
+  function setCdiMode(mode) {
+    if (!cdiSlider || !CDI_DATASETS[mode]) return;
+    activeCdiMode = mode;
+    const ds = CDI_DATASETS[mode];
+    cdiSlider.max = String(ds.items.length - 1);
+    cdiSlider.value = String(ds.defaultIdx);
+    document.querySelectorAll("[data-cdi-mode]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.cdiMode === mode);
+    });
+    renderCdiDemo();
+  }
+
+  document.querySelectorAll("[data-cdi-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playTick(1140);
+      setCdiMode(btn.dataset.cdiMode);
+    });
+  });
+
   if (cdiSlider) {
-    const updateCdiDemo = () => {
-      const p = CDI_POLICIES[Number(cdiSlider.value)];
-      if (!p) return;
-      document.getElementById("cdiPolicyName").textContent = p.name;
-      document.getElementById("cdiCovBadge").textContent = p.cov;
-      document.getElementById("cdiMissBar").style.width = `${p.miss}%`;
-      document.getElementById("cdiMissVal").textContent = `${p.miss.toFixed(2)}%`;
-      document.getElementById("cdiRevBar").style.width = `${p.review}%`;
-      document.getElementById("cdiRevVal").textContent = `${p.review.toFixed(1)}%`;
-      document.getElementById("cdiNote").textContent = p.note;
-    };
     cdiSlider.addEventListener("input", () => {
       playTick(1180);
-      updateCdiDemo();
+      renderCdiDemo();
     });
-    updateCdiDemo();
+    setCdiMode("decoupled");
   }
 
   // ── Interactive Control Tower Counterfactual ROI Explorer (replays-bundle.json) ──

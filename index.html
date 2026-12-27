@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,30..80,400..600;1,9..144,30..80,400..500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=74">
+    <link rel="stylesheet" href="css/styles.css?v=75">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -144,26 +144,29 @@
                         <div class="shot-slide shot-slide--interactive" data-label="Explore α policy" data-interactive="true">
                             <div class="demo-panel" id="cdiDemo">
                                 <div class="demo-head">
-                                    <span class="demo-title">CodiEsp dev · 250 real notes</span>
-                                    <span class="demo-pill" id="cdiCovBadge">91.43% cov.</span>
+                                    <div class="demo-toggle-group" role="group" aria-label="Select CDI dataset">
+                                        <button class="demo-toggle is-active" type="button" data-cdi-mode="decoupled">Decoupled · Best</button>
+                                        <button class="demo-toggle" type="button" data-cdi-mode="codesp">CodiEsp · Real</button>
+                                    </div>
+                                    <span class="demo-pill" id="cdiCovBadge">98.54% crit.</span>
                                 </div>
                                 <div class="demo-slider-wrap">
-                                    <input type="range" id="cdiAlphaSlider" min="0" max="4" step="1" value="2" aria-label="Select operating policy on CodiEsp dev">
-                                    <div class="demo-policy-name" id="cdiPolicyName">V2 Mondrian CRC (α = 0.10)</div>
+                                    <input type="range" id="cdiAlphaSlider" min="0" max="2" step="1" value="2" aria-label="Select conformal risk policy">
+                                    <div class="demo-policy-name" id="cdiPolicyName">Decoupled Mondrian CRC (α_crit = 0.0075, α_non = 0.10)</div>
                                 </div>
                                 <div class="demo-bars">
                                     <div class="demo-bar-row">
                                         <span class="demo-bar-lbl">Critical miss</span>
-                                        <div class="bar-track"><div class="bar-fill bar-fill--acid" id="cdiMissBar" style="width:8.57%"></div></div>
-                                        <span class="demo-bar-val" id="cdiMissVal">8.57%</span>
+                                        <div class="bar-track"><div class="bar-fill bar-fill--acid" id="cdiMissBar" style="width:1.46%"></div></div>
+                                        <span class="demo-bar-val" id="cdiMissVal">1.46%</span>
                                     </div>
                                     <div class="demo-bar-row">
-                                        <span class="demo-bar-lbl">Human review</span>
-                                        <div class="bar-track"><div class="bar-fill bar-fill--chalk" id="cdiRevBar" style="width:71.6%"></div></div>
-                                        <span class="demo-bar-val" id="cdiRevVal">71.6%</span>
+                                        <span class="demo-bar-lbl" id="cdiRevLabel">Degraded review</span>
+                                        <div class="bar-track"><div class="bar-fill bar-fill--chalk" id="cdiRevBar" style="width:37.1%"></div></div>
+                                        <span class="demo-bar-val" id="cdiRevVal">37.1%</span>
                                     </div>
                                 </div>
-                                <p class="demo-note" id="cdiNote">3,184 fields. Guarantees per-stratum coverage on real Spanish prose with zero dev/test leakage.</p>
+                                <p class="demo-note" id="cdiNote">37,724 fields (degraded dev). Holds 92.4% non-critical coverage and saves 31.0 pp review vs uniform α = 0.0075.</p>
                             </div>
                         </div>
                         <div class="shot-slide shot-slide--interactive" data-label="Why it broke" data-interactive="true">
@@ -681,7 +684,7 @@
     <article class="reader-article" id="readerArticle"></article>
 </aside>
 
-<script src="js/main.js?v=74"></script>
+<script src="js/main.js?v=75"></script>
 
 </body>
 </html>
