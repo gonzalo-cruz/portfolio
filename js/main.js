@@ -20,9 +20,9 @@
   const buddyBubble = document.getElementById("buddyBubble");
 
   const TOTAL = panels.length;
-  // Tight 18deg spacing; heavier drag ratio for a weighted physical flywheel feel
+  // Tight 18deg spacing; weighted machined-dial pull ratio (155px per stop)
   const STEP_DEG = 18;
-  const DEG_PER_PX = STEP_DEG / 118;
+  const DEG_PER_PX = STEP_DEG / 155;
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
@@ -30,6 +30,9 @@
   let logicalStep = 0;
   let activeIndex = 0;
   let currentWheelDeg = 0;
+  let targetWheelDeg = 0;
+  let wheelVel = 0; // deg/sec
+  let wheelMode = "idle"; // "idle" | "spring" | "coast" | "drag"
   let userInteracted = false;
   let nudgeTimers = [];
 
@@ -37,7 +40,6 @@
     userInteracted = true;
     nudgeTimers.forEach((id) => clearTimeout(id));
     nudgeTimers = [];
-    if (wheel) wheel.classList.remove("is-nudging");
   }
 
   // ── Subtle Web Audio mechanical tick ──
@@ -797,12 +799,24 @@
     }
 
     activeIndex = nextIndex;
-    currentWheelDeg = -logicalStep * STEP_DEG;
+    targetWheelDeg = -logicalStep * STEP_DEG;
     const stopKey = panels[activeIndex]?.dataset.stop || "about";
     buddy.onSection(stopKey);
     positionStops();
-    wheel.classList.remove("is-dragging", "is-nudging");
-    wheel.style.transform = `rotate(${currentWheelDeg}deg)`;
+
+    if (silent && opts.instant !== false) {
+      currentWheelDeg = targetWheelDeg;
+      wheelVel = 0;
+      wheelMode = "idle";
+      wheel.style.transform = `rotate(${currentWheelDeg}deg)`;
+    } else if (reducedMotion) {
+      currentWheelDeg = targetWheelDeg;
+      wheelVel = 0;
+      wheelMode = "idle";
+      wheel.style.transform = `rotate(${currentWheelDeg}deg)`;
+    } else {
+      wheelMode = "spring";
+    }
 
     if (changedPanel || silent) {
       panels.forEach((p, i) => {
@@ -864,16 +878,70 @@
     });
   });
 
-  // ── 1:1 Dial Drag with Velocity & Magnetic Snap ──
+  // ── 60fps Weighted Flywheel Physics (drag coast + damped spring settle) ──
   let dragging = false;
   let pointerCaptured = false;
   let dragStartX = 0;
   let dragStartDeg = 0;
   let lastDragX = 0;
   let lastDragTime = 0;
-  let velDegPerSec = 0;
   let lastDetentStep = 0;
   let movedEnough = false;
+  let lastWheelTs = performance.now();
+
+  function tickWheel(now) {
+    const dt = Math.min(0.05, (now - lastWheelTs) / 1000);
+    lastWheelTs = now;
+
+    if (wheel) {
+      if (wheelMode === "coast") {
+        // Heavy viscous deceleration like a weighted aluminum/brass knob
+        wheelVel *= Math.pow(0.045, dt);
+        const deltaDeg = wheelVel * dt;
+        currentWheelDeg += deltaDeg;
+        wheel.style.transform = `rotate(${currentWheelDeg.toFixed(3)}deg)`;
+
+        const speedRatio = Math.min(1, Math.abs(wheelVel) / 170);
+        buddy.onDrag(deltaDeg, speedRatio);
+
+        const hoverStep = Math.round(-currentWheelDeg / STEP_DEG);
+        if (hoverStep !== lastDetentStep) {
+          lastDetentStep = hoverStep;
+          playTick(920);
+          buddy.onDetent();
+          const hoverIdx = ((hoverStep % TOTAL) + TOTAL) % TOTAL;
+          positionStops(hoverStep, hoverIdx);
+        }
+
+        if (Math.abs(wheelVel) < 28) {
+          const snapStep = Math.round(-currentWheelDeg / STEP_DEG);
+          setStep(snapStep, {
+            silent: snapStep === logicalStep,
+            instant: false,
+          });
+          wheelMode = "spring";
+        }
+      } else if (wheelMode === "spring") {
+        // Heavy mass spring-damper (low stiffness, strong damping = solid weight)
+        const disp = targetWheelDeg - currentWheelDeg;
+        const stiffness = 62;
+        const damping = 15.2;
+        const acc = stiffness * disp - damping * wheelVel;
+        wheelVel += acc * dt;
+        currentWheelDeg += wheelVel * dt;
+
+        if (Math.abs(disp) < 0.06 && Math.abs(wheelVel) < 0.5) {
+          currentWheelDeg = targetWheelDeg;
+          wheelVel = 0;
+          wheelMode = "idle";
+        }
+        wheel.style.transform = `rotate(${currentWheelDeg.toFixed(3)}deg)`;
+      }
+    }
+
+    requestAnimationFrame(tickWheel);
+  }
+  requestAnimationFrame(tickWheel);
 
   if (dialZone) {
     dialZone.addEventListener("pointerdown", (e) => {
@@ -887,7 +955,7 @@
       lastDragX = e.clientX;
       lastDragTime = performance.now();
       dragStartDeg = currentWheelDeg;
-      velDegPerSec = 0;
+      wheelVel = 0;
       lastDetentStep = Math.round(-currentWheelDeg / STEP_DEG);
     });
 
@@ -902,7 +970,7 @@
         if (Math.abs(dxTotal) <= 5) return;
         movedEnough = true;
         suppressNextStopClick = true;
-        wheel.classList.add("is-dragging");
+        wheelMode = "drag";
         if (!pointerCaptured) {
           try {
             dialZone.setPointerCapture(e.pointerId);
@@ -918,21 +986,19 @@
       currentWheelDeg = nextDeg;
 
       const instVel = (dxFrame * DEG_PER_PX) / dt;
-      velDegPerSec = velDegPerSec * 0.55 + instVel * 0.45;
+      wheelVel = wheelVel * 0.5 + instVel * 0.5;
       lastDragX = e.clientX;
       lastDragTime = now;
 
-      wheel.style.transform = `rotate(${currentWheelDeg}deg)`;
+      wheel.style.transform = `rotate(${currentWheelDeg.toFixed(3)}deg)`;
 
-      // Feed real drag speed to the runner
-      const speedRatio = Math.min(1, Math.abs(velDegPerSec) / 220);
+      const speedRatio = Math.min(1, Math.abs(wheelVel) / 170);
       buddy.onDrag(deltaDeg, speedRatio);
 
-      // Click detents & re-center labels live as wheel crosses each stop
       const hoverStep = Math.round(-currentWheelDeg / STEP_DEG);
       if (hoverStep !== lastDetentStep) {
         lastDetentStep = hoverStep;
-        playTick(960);
+        playTick(920);
         buddy.onDetent();
         const hoverIdx = ((hoverStep % TOTAL) + TOTAL) % TOTAL;
         positionStops(hoverStep, hoverIdx);
@@ -942,29 +1008,28 @@
     function finishDrag(e) {
       if (!dragging) return;
       dragging = false;
-      wheel.classList.remove("is-dragging");
       if (pointerCaptured && dialZone.hasPointerCapture(e.pointerId)) {
         dialZone.releasePointerCapture(e.pointerId);
       }
       pointerCaptured = false;
 
-      if (!movedEnough) {
-        return;
-      }
+      if (!movedEnough) return;
 
-      // Clear click suppression shortly after pointerup in case no click fired
       setTimeout(() => {
         suppressNextStopClick = false;
       }, 60);
 
-      // Weighted momentum projection capped to ±3 stops
-      const momentum = Math.max(
-        -STEP_DEG * 3,
-        Math.min(STEP_DEG * 3, velDegPerSec * 0.24)
-      );
-      const projectedDeg = currentWheelDeg + momentum;
-      const targetStep = Math.round(-projectedDeg / STEP_DEG);
-      setStep(targetStep, { silent: targetStep === logicalStep });
+      // Cap release velocity so flicks coast 1-4 stops with heavy momentum
+      wheelVel = Math.max(-260, Math.min(260, wheelVel * 1.15));
+      if (Math.abs(wheelVel) > 34 && !reducedMotion) {
+        wheelMode = "coast";
+      } else {
+        const snapStep = Math.round(-currentWheelDeg / STEP_DEG);
+        setStep(snapStep, {
+          silent: snapStep === logicalStep,
+          instant: false,
+        });
+      }
     }
 
     dialZone.addEventListener("pointerup", finishDrag);
@@ -1696,18 +1761,18 @@
     nudgeTimers.push(
       setTimeout(() => {
         if (userInteracted || dragging) return;
-        wheel.classList.add("is-nudging");
-        wheel.style.transform = "rotate(-5.5deg)";
+        targetWheelDeg = -6;
+        wheelMode = "spring";
         buddy.onNudge(1);
       }, 300)
     );
     nudgeTimers.push(
       setTimeout(() => {
         if (userInteracted || dragging) return;
-        wheel.classList.remove("is-nudging");
-        wheel.style.transform = "rotate(0deg)";
+        targetWheelDeg = 0;
+        wheelMode = "spring";
         buddy.onNudge(1);
-      }, 780)
+      }, 860)
     );
   }
 })();
