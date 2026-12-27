@@ -151,16 +151,16 @@ Keywords: R, mgcv, GAM, GLM, cross-validation
 
 ### Bank Customer Churn
 
-ML from first principles · Nov 2024 – Jan 2025
+ML & From-Scratch Benchmarks · Nov 2024 – Jan 2025
 
 <https://github.com/gonzalo-cruz/Bank-customer-churn>
 
-Churn prediction on 10,000 customers with Naive Bayes, AdaBoost and K-NN implemented from the maths in base R, then compared against library versions.
+Churn modeling on 10,000 customers comparing Logistic Regression, k-NN, Random Forest, AdaBoost, GBM, and XGBoost, plus Naive Bayes, AdaBoost and K-NN implemented from first principles in base R.
 
-- Reimplemented each algorithm from its mathematical definition to check understanding, then compared against the off-the-shelf implementation.
-- The from-scratch Naive Bayes reached 34.55% recall against the library's 23.24% — the gap came from how smoothing was handled on rare categories.
+- Selected XGBoost on the held-out test set for minority-class detection: 0.87 AUC, 0.75 recall, and 0.82 specificity.
+- Reimplemented Naive Bayes, AdaBoost and K-NN from mathematical definitions in base R and benchmarked them against library versions.
 
-Keywords: R, Naive Bayes, AdaBoost, K-NN, PCA, K-Means
+Keywords: R, XGBoost, Naive Bayes, AdaBoost, K-NN, PCA, K-Means
 
 ### Final Degree Thesis — ANN over multimodal data
 

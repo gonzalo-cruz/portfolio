@@ -225,9 +225,9 @@ def render_projects():
          ["scikit-learn", "SMOTE", "SVM"],
          "github.com/gonzalo-cruz/Predictive-stroke-analysis"),
 
-        ("08", "ML from Scratch", "Bank Customer Churn",
-         "34.55% vs 23.24% Recall",
-         "Hand-rolled Naive Bayes, AdaBoost, and K-NN in base R benchmarked against libraries.",
+        ("08", "ML & Benchmarks", "Bank Customer Churn",
+         "0.87 AUC / 0.75 Recall",
+         "XGBoost led held-out test churn detection (0.82 specificity); plus scratch algorithms in base R.",
          ["R", "XGBoost", "PCA", "K-Means"],
          "github.com/gonzalo-cruz/Bank-customer-churn"),
 
