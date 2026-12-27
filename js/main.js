@@ -20,9 +20,9 @@
   const buddyBubble = document.getElementById("buddyBubble");
 
   const TOTAL = panels.length;
-  // Tight 18deg spacing so neighbor labels sit cleanly on the visible upper arc
+  // Tight 18deg spacing; heavier drag ratio for a weighted physical flywheel feel
   const STEP_DEG = 18;
-  const DEG_PER_PX = STEP_DEG / 88;
+  const DEG_PER_PX = STEP_DEG / 118;
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
@@ -44,7 +44,7 @@
   let soundOn = true;
   let audioCtx = null;
 
-  function playTick(freqStart = 1380) {
+  function playTick(freqStart = 1040) {
     if (!soundOn) return;
     try {
       audioCtx =
@@ -54,18 +54,18 @@
       osc.type = "sine";
       osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(
-        260,
-        audioCtx.currentTime + 0.015
+        180,
+        audioCtx.currentTime + 0.022
       );
-      gain.gain.setValueAtTime(0.048, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(
         0.001,
-        audioCtx.currentTime + 0.018
+        audioCtx.currentTime + 0.024
       );
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.02);
+      osc.stop(audioCtx.currentTime + 0.026);
     } catch {
       // ignore autoplay restrictions
     }
@@ -131,7 +131,7 @@
     });
   }
 
-  // ── 60fps Articulated Ledge Buddy (runs on spin, pants after heavy sprint, sits when idle) ──
+  // ── 60fps Articulated Ledge Buddy (runs, pants, waves, reads, tracks gaze, sleeps late at night) ──
   const buddy = (function createBuddy() {
     const rig = document.getElementById("buddyRig");
     const legF = document.getElementById("bLegFront");
@@ -141,12 +141,22 @@
     const torso = document.getElementById("bTorso");
     const headGrp = document.getElementById("bHeadGroup");
     const eyeEl = document.getElementById("bEye");
+    const bookEl = document.getElementById("bBook");
     const dustGrp = document.getElementById("buddyDust");
     const dust1 = document.getElementById("dust1");
     const dust2 = document.getElementById("dust2");
 
     if (!rig || !legF || !torso) {
-      return { onSpin() {}, onDrag() {}, onNudge() {}, onSection() {} };
+      return {
+        onSpin() {},
+        onDrag() {},
+        onDetent() {},
+        onNudge() {},
+        onWave() {},
+        onReading() {},
+        onExplore() {},
+        onSection() {},
+      };
     }
 
     const IDLE_LINES = {
@@ -154,17 +164,35 @@
       cdi: ["250 real notes", "try the live demo", "zero phi"],
       "control-tower": ["169ms fork", "18 hubs", "clause 11.3"],
       projects: ["click any row", "try the ai filter"],
+      writing: ["open a note"],
       experience: ["2 years in 1", "repsol + urjc"],
       stack: ["no monospace", "python & sql"],
       now: ["hsk4 loading...", "thesis mode", "你好"],
       contact: ["say hi", "click to copy"],
     };
 
-    // State machine: "run" | "pant" | "stand" | "sit"
+    const EXPLORE_LINES = ["real data", "nice", "hmm", "check the math"];
+
+    function isLateNightMadrid() {
+      try {
+        const h = Number(
+          new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/Madrid",
+            hour: "2-digit",
+            hour12: false,
+          }).format(new Date())
+        );
+        return h >= 1 && h < 6;
+      } catch {
+        return false;
+      }
+    }
+
+    // State machine: "run" | "pant" | "wave" | "curious" | "reading" | "sleep" | "stand" | "sit"
     let state = "sit";
     let facing = 1; // 1 = right, -1 = left
-    let runEnergy = 0; // 0..1.4 (above 1.0 = full sprint)
-    let sprintHeat = 0; // accumulates with rapid spins; triggers catch-breath when stopping
+    let runEnergy = 0; // 0..1.4
+    let sprintHeat = 0;
     let runPhase = 0;
     let hopY = 0;
     let hopVel = 0;
@@ -172,11 +200,29 @@
     let stateMs = 0;
     let nextChatMs = 6500;
     let chatIdx = 0;
+    let exploreIdx = 0;
+    let lastExploreAt = -20000;
+    let isReading = false;
     let bubbleTimer = null;
     let currentStopKey = "about";
     let blinkTimer = 3200;
 
-    // Smoothed joint angles (degrees, relative to vertical down = 0, forward = +)
+    // Cursor gaze tracking (normalized target offsets)
+    let pointerX = null;
+    let pointerY = null;
+    let gazeX = 0;
+    let gazeY = 0;
+    let headPitch = 0;
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+      },
+      { passive: true }
+    );
+
     const J = {
       hipY: 51.5,
       lean: 3,
@@ -202,9 +248,7 @@
         1
       )} L${fx.toFixed(1)} ${fy.toFixed(1)}`;
       if (footLen) {
-        const tx = fx + footLen;
-        const ty = fy + 0.4;
-        d += ` L${tx.toFixed(1)} ${ty.toFixed(1)}`;
+        d += ` L${(fx + footLen).toFixed(1)} ${(fy + 0.4).toFixed(1)}`;
       }
       return d;
     }
@@ -225,12 +269,14 @@
       buddyBubble.classList.remove("is-shown");
     }
 
-    function triggerRun(dir, boost = 0.65, heatGain = 0.28) {
+    function onSpin(dir) {
       if (dir === 0) return;
-      // Wheel turns counter-clockwise when step increases -> run right to stay on top
       facing = dir > 0 ? 1 : -1;
-      runEnergy = Math.min(1.4, runEnergy + boost);
-      sprintHeat = Math.min(1.5, sprintHeat + heatGain);
+      runEnergy = Math.min(1.4, runEnergy + 0.72);
+      sprintHeat = Math.min(1.5, sprintHeat + Math.abs(dir) * 0.34);
+      if (hopY === 0 && Math.abs(dir) >= 1 && !reducedMotion) {
+        hopVel = -78;
+      }
       state = "run";
       idleMs = 0;
       stateMs = 0;
@@ -238,13 +284,8 @@
       hideBubble();
     }
 
-    function onSpin(dir) {
-      triggerRun(dir, 0.72, Math.abs(dir) * 0.34);
-    }
-
     function onDrag(deltaDeg, speedRatio) {
       if (Math.abs(deltaDeg) < 0.08) return;
-      // Negative wheel delta means advancing clockwise/rightward on stops
       facing = deltaDeg < 0 ? 1 : -1;
       const targetEnergy = Math.min(1.4, 0.42 + speedRatio * 0.98);
       runEnergy = Math.max(runEnergy, targetEnergy);
@@ -255,14 +296,61 @@
       hideBubble();
     }
 
+    function onDetent() {
+      if (hopY === 0 && !reducedMotion) {
+        hopVel = -64;
+      }
+    }
+
     function onNudge(dir) {
-      // Gentle two-step wake-up on landing
       facing = dir > 0 ? 1 : -1;
       runEnergy = 0.48;
       sprintHeat = 0;
       state = "run";
       idleMs = 0;
       stateMs = 0;
+    }
+
+    function onWave(label = "copied!") {
+      if (isReading) return;
+      runEnergy = 0;
+      sprintHeat = 0;
+      state = "wave";
+      stateMs = 0;
+      idleMs = 0;
+      showBubble(label, 1450);
+    }
+
+    function onReading(active) {
+      isReading = Boolean(active);
+      idleMs = 0;
+      stateMs = 0;
+      if (isReading) {
+        runEnergy = 0;
+        sprintHeat = 0;
+        state = "reading";
+        hideBubble();
+      } else if (state === "reading") {
+        state = "sit";
+        nextChatMs = 6000;
+      }
+    }
+
+    function onExplore(customLine) {
+      if (isReading) return;
+      runEnergy = 0;
+      sprintHeat = 0;
+      const now = performance.now();
+      state = "curious";
+      stateMs = 0;
+      idleMs = 0;
+      if (now - lastExploreAt > 9500) {
+        lastExploreAt = now;
+        const msg =
+          customLine || EXPLORE_LINES[exploreIdx % EXPLORE_LINES.length];
+        exploreIdx += 1;
+        showBubble(msg, 1700);
+      }
     }
 
     function onSection(stopKey) {
@@ -274,8 +362,18 @@
         e.stopPropagation();
         cancelNudge();
         buddyBtn.blur();
-        playTick(1720);
+        playTick(1480);
         hopVel = -195;
+        if (isReading) {
+          showBubble("good read", 1600);
+          return;
+        }
+        if (state === "sleep") {
+          state = "sit";
+          showBubble("oh, hey", 1800);
+          idleMs = 0;
+          return;
+        }
         const lines = IDLE_LINES[currentStopKey] || ["hey"];
         showBubble(lines[chatIdx % lines.length], 2000);
         chatIdx += 1;
@@ -291,7 +389,7 @@
       lastTs = now;
       const t = now / 1000;
 
-      // Update run energy & state machine
+      // Update state machine
       if (runEnergy > 0.02) {
         runEnergy = Math.max(0, runEnergy - dt * 1.4);
         state = "run";
@@ -302,16 +400,16 @@
         idleMs += dt * 1000;
         stateMs += dt * 1000;
 
-        if (state === "run") {
+        if (isReading && state !== "run") {
+          state = "reading";
+        } else if (state === "run") {
           if (sprintHeat >= 0.85) {
             state = "pant";
-            stateMs = 0;
-            idleMs = 0;
           } else {
             state = "stand";
-            stateMs = 0;
-            idleMs = 0;
           }
+          stateMs = 0;
+          idleMs = 0;
         } else if (state === "pant") {
           sprintHeat = Math.max(0, sprintHeat - dt * 0.65);
           if (stateMs > 1750) {
@@ -319,6 +417,20 @@
             state = "stand";
             stateMs = 0;
             idleMs = 0;
+          }
+        } else if (state === "wave") {
+          if (stateMs > 1400) {
+            state = "sit";
+            stateMs = 0;
+            idleMs = 0;
+            nextChatMs = 8000;
+          }
+        } else if (state === "curious") {
+          if (stateMs > 2200) {
+            state = "sit";
+            stateMs = 0;
+            idleMs = 0;
+            nextChatMs = 9500;
           }
         } else if (state === "stand") {
           sprintHeat = Math.max(0, sprintHeat - dt * 0.5);
@@ -328,12 +440,22 @@
             idleMs = 0;
             nextChatMs = 3800;
           }
-        } else if (state === "sit" && idleMs >= nextChatMs) {
-          const lines = IDLE_LINES[currentStopKey] || ["hey"];
-          showBubble(lines[chatIdx % lines.length], 2600);
-          chatIdx += 1;
+        } else if (state === "sit") {
+          if (isLateNightMadrid() && idleMs >= 6500) {
+            state = "sleep";
+            stateMs = 0;
+            idleMs = 0;
+            showBubble("zzz", 4000);
+          } else if (idleMs >= nextChatMs) {
+            const lines = IDLE_LINES[currentStopKey] || ["hey"];
+            showBubble(lines[chatIdx % lines.length], 2600);
+            chatIdx += 1;
+            idleMs = 0;
+            nextChatMs = 11500;
+          }
+        } else if (state === "sleep" && idleMs > 12000) {
+          showBubble("zzz", 3500);
           idleMs = 0;
-          nextChatMs = 11500;
         }
       }
 
@@ -346,6 +468,41 @@
           hopVel = 0;
         }
       }
+
+      // Smooth gaze tracking toward cursor when calm
+      let tgtGazeX = 0;
+      let tgtGazeY = 0;
+      let tgtPitch = 0;
+      if (
+        pointerX !== null &&
+        buddyBtn &&
+        (state === "sit" || state === "stand" || state === "curious") &&
+        !reducedMotion
+      ) {
+        const rect = buddyBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.42;
+        const dx = (pointerX - cx) / 260;
+        const dy = (pointerY - cy) / 260;
+        tgtGazeX = Math.max(-1.4, Math.min(1.4, dx * facing * 1.4));
+        tgtGazeY = Math.max(-1.1, Math.min(1.1, dy * 1.2));
+        tgtPitch = Math.max(-10, Math.min(8, dy * 9));
+      } else if (state === "reading") {
+        tgtGazeX = 0.8;
+        tgtGazeY = 1.05;
+        tgtPitch = 14;
+      } else if (state === "sleep") {
+        tgtGazeX = 0.3;
+        tgtGazeY = 1.1;
+        tgtPitch = 28;
+      } else if (state === "curious") {
+        tgtGazeX = 0.4;
+        tgtGazeY = -0.9;
+        tgtPitch = -11;
+      }
+      gazeX = lerp(gazeX, tgtGazeX, Math.min(1, dt * 8));
+      gazeY = lerp(gazeY, tgtGazeY, Math.min(1, dt * 8));
+      headPitch = lerp(headPitch, tgtPitch, Math.min(1, dt * 7));
 
       // Compute target joint angles for current state
       let tHipY, tLean, tLHip, tLKnee, tRHip, tRKnee, tLSh, tLElb, tRSh, tRElb;
@@ -372,7 +529,6 @@
         tRSh = s * (42 + turbo * 12);
         tRElb = 48 + turbo * 12;
       } else if (state === "pant") {
-        // Catching breath: hunched forward, hands near knees, rhythmic heave
         const heave = reducedMotion ? 0 : Math.sin(t * 7.8);
         tHipY = 44.2 + heave * 0.9;
         tLean = 32 + heave * 4.2;
@@ -384,6 +540,53 @@
         tLElb = 24;
         tRSh = 28 + heave * 3;
         tRElb = 20;
+      } else if (state === "wave") {
+        const wv = reducedMotion ? 0 : Math.sin(t * 14) * 20;
+        tHipY = 51.5;
+        tLean = -2;
+        tLHip = 80;
+        tLKnee = -72;
+        tRHip = 70;
+        tRKnee = -65;
+        tLSh = 130 + wv;
+        tLElb = 32;
+        tRSh = 18;
+        tRElb = 14;
+      } else if (state === "curious") {
+        tHipY = 51.5;
+        tLean = -4;
+        tLHip = 80;
+        tLKnee = -74;
+        tRHip = 70;
+        tRKnee = -66;
+        tLSh = 96;
+        tLElb = 68;
+        tRSh = 20;
+        tRElb = 14;
+      } else if (state === "reading") {
+        const breath = reducedMotion ? 0 : Math.sin(t * 1.4) * 0.5;
+        tHipY = 51.5;
+        tLean = 10 + breath;
+        tLHip = 80;
+        tLKnee = -74;
+        tRHip = 70;
+        tRKnee = -66;
+        tLSh = 56;
+        tLElb = 28;
+        tRSh = 50;
+        tRElb = 26;
+      } else if (state === "sleep") {
+        const breath = reducedMotion ? 0 : Math.sin(t * 1.1) * 1.2;
+        tHipY = 51.5;
+        tLean = 22 + breath;
+        tLHip = 84;
+        tLKnee = -90;
+        tRHip = 74;
+        tRKnee = -82;
+        tLSh = 38;
+        tLElb = 52;
+        tRSh = 30;
+        tRElb = 48;
       } else if (state === "stand") {
         const breath = reducedMotion ? 0 : Math.sin(t * 2.4) * 0.6;
         tHipY = 41.5 + breath * 0.4;
@@ -397,7 +600,6 @@
         tRSh = -8 - breath * 2;
         tRElb = 10;
       } else {
-        // Seated calmly on the rim of the dial, legs dangling & swinging gently
         const sw1 = reducedMotion ? 0 : Math.sin(t * 2.1) * 10;
         const sw2 = reducedMotion ? 0 : Math.sin(t * 2.1 + 1.9) * 10;
         const breath = reducedMotion ? 0 : Math.sin(t * 1.6) * 0.8;
@@ -413,8 +615,7 @@
         tRElb = 16;
       }
 
-      // Smoothly damp every joint (faster response when breaking into a sprint)
-      const k = Math.min(1, dt * (state === "run" ? 23 : 9.5));
+      const k = Math.min(1, dt * (state === "run" || state === "wave" ? 23 : 9.5));
       J.hipY = lerp(J.hipY, tHipY, k);
       J.lean = lerp(J.lean, tLean, k);
       J.lHip = lerp(J.lHip, tLHip, k);
@@ -442,7 +643,8 @@
       headGrp.setAttribute(
         "transform",
         `translate(${headX.toFixed(1)}, ${headY.toFixed(1)}) rotate(${(
-          J.lean * 0.35
+          J.lean * 0.35 +
+          headPitch
         ).toFixed(1)})`
       );
 
@@ -466,7 +668,10 @@
         limbPath(armOx, armOy, J.rSh, 6.2, J.rElb, 5.8, 0)
       );
 
-      // Subtle dust puffs behind feet while sprinting (more prominent during turbo sprint)
+      if (bookEl) {
+        bookEl.setAttribute("opacity", state === "reading" ? "1" : "0");
+      }
+
       if (dustGrp && dust1 && dust2) {
         const dustAlpha =
           state === "run" ? Math.min(0.95, runEnergy * 0.95) : 0;
@@ -475,23 +680,37 @@
           const turbo = Math.max(0, Math.min(1, sprintHeat - 0.55));
           const p1 = (runPhase * 0.7) % 1;
           const p2 = (runPhase * 0.7 + 0.5) % 1;
-          dust1.setAttribute("cx", (32 - facing * (9 + p1 * (12 + turbo * 7))).toFixed(1));
+          dust1.setAttribute(
+            "cx",
+            (32 - facing * (9 + p1 * (12 + turbo * 7))).toFixed(1)
+          );
           dust1.setAttribute("cy", (56 - p1 * (4 + turbo * 2)).toFixed(1));
           dust1.setAttribute("r", (1.3 + turbo * 0.7).toFixed(2));
-          dust2.setAttribute("cx", (32 - facing * (12 + p2 * (14 + turbo * 8))).toFixed(1));
+          dust2.setAttribute(
+            "cx",
+            (32 - facing * (12 + p2 * (14 + turbo * 8))).toFixed(1)
+          );
           dust2.setAttribute("cy", (54 - p2 * (5 + turbo * 2)).toFixed(1));
           dust2.setAttribute("r", (1.0 + turbo * 0.6).toFixed(2));
         }
       }
 
-      // Natural eye blink
-      blinkTimer -= dt * 1000;
+      // Gaze + blink / sleep eyes
       if (eyeEl) {
-        if (blinkTimer < 0) {
-          eyeEl.setAttribute("ry", "0.12");
-          if (blinkTimer < -110) {
+        eyeEl.setAttribute("cx", (2.1 + gazeX).toFixed(2));
+        eyeEl.setAttribute("cy", (-0.3 + gazeY).toFixed(2));
+        if (state === "sleep") {
+          eyeEl.setAttribute("ry", "0.18");
+        } else {
+          blinkTimer -= dt * 1000;
+          if (blinkTimer < 0) {
+            eyeEl.setAttribute("ry", "0.12");
+            if (blinkTimer < -110) {
+              eyeEl.setAttribute("ry", "0.95");
+              blinkTimer = 2800 + Math.random() * 3400;
+            }
+          } else {
             eyeEl.setAttribute("ry", "0.95");
-            blinkTimer = 2800 + Math.random() * 3400;
           }
         }
       }
@@ -500,7 +719,16 @@
     }
 
     requestAnimationFrame(frame);
-    return { onSpin, onDrag, onNudge, onSection };
+    return {
+      onSpin,
+      onDrag,
+      onDetent,
+      onNudge,
+      onWave,
+      onReading,
+      onExplore,
+      onSection,
+    };
   })();
 
   // ── Hash deep links (#about, #cdi, #writing/slug, ...) ──
@@ -687,7 +915,8 @@
       const hoverStep = Math.round(-currentWheelDeg / STEP_DEG);
       if (hoverStep !== lastDetentStep) {
         lastDetentStep = hoverStep;
-        playTick(1320);
+        playTick(960);
+        buddy.onDetent();
         const hoverIdx = ((hoverStep % TOTAL) + TOTAL) % TOTAL;
         positionStops(hoverStep, hoverIdx);
       }
@@ -711,10 +940,10 @@
         suppressNextStopClick = false;
       }, 60);
 
-      // Momentum projection capped to ±2.5 stops for controlled feel
+      // Weighted momentum projection capped to ±3 stops
       const momentum = Math.max(
-        -STEP_DEG * 2.5,
-        Math.min(STEP_DEG * 2.5, velDegPerSec * 0.16)
+        -STEP_DEG * 3,
+        Math.min(STEP_DEG * 3, velDegPerSec * 0.24)
       );
       const projectedDeg = currentWheelDeg + momentum;
       const targetStep = Math.round(-projectedDeg / STEP_DEG);
@@ -797,7 +1026,7 @@
       setStep(logicalStep + (delta > 0 ? 1 : -1));
       setTimeout(() => {
         wheelLock = false;
-      }, 210);
+      }, 280);
     },
     { passive: true }
   );
@@ -854,6 +1083,7 @@
       const isInteractive = slides[idx]?.dataset.interactive === "true";
       if (frame) frame.classList.toggle("is-interactive", isInteractive);
       if (expandBtn) expandBtn.classList.toggle("is-hidden", isInteractive);
+      if (isInteractive) buddy.onExplore();
     }
 
     tabs.forEach((t, i) => t.addEventListener("click", () => selectShot(i)));
@@ -982,8 +1212,9 @@
 
   if (cdiSlider) {
     cdiSlider.addEventListener("input", () => {
-      playTick(1180);
+      playTick(1080);
       renderCdiDemo();
+      buddy.onExplore();
     });
     setCdiMode("decoupled");
   }
@@ -1033,12 +1264,13 @@
 
   document.querySelectorAll("[data-ct-scn]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      playTick(1140);
+      playTick(1080);
       document
         .querySelectorAll("[data-ct-scn]")
         .forEach((b) => b.classList.remove("is-active"));
       btn.classList.add("is-active");
       renderCtScenario(btn.dataset.ctScn);
+      buddy.onExplore();
     });
   });
   renderCtScenario("s1");
@@ -1260,6 +1492,7 @@
     readerBackdrop.classList.add("is-open");
     readerSheet.setAttribute("aria-hidden", "false");
     readerSheet.scrollTop = 0;
+    buddy.onReading(true);
 
     if (updateHash) {
       syncHash(`writing/${slug}`);
@@ -1281,6 +1514,7 @@
     readerSheet.classList.remove("is-open");
     readerBackdrop.classList.remove("is-open");
     readerSheet.setAttribute("aria-hidden", "true");
+    buddy.onReading(false);
     if (updateHash && window.location.hash.startsWith("#writing/")) {
       syncHash(stopKeys[activeIndex] || "about", true);
     }
@@ -1383,6 +1617,7 @@
       });
       row.classList.toggle("is-open", willOpen);
       trigger.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) buddy.onExplore();
     });
   });
 
@@ -1408,10 +1643,12 @@
     btn.addEventListener("click", () => {
       const email = btn.dataset.copyEmail;
       const orig = btn.textContent;
-      playTick(1560);
+      playTick(1280);
       if (navigator.clipboard) {
         navigator.clipboard.writeText(email).catch(() => {});
       }
+      cancelNudge();
+      buddy.onWave("copied!");
       btn.textContent = "Copied";
       btn.classList.add("copied", "is-copied");
       setTimeout(() => {
