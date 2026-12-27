@@ -206,6 +206,7 @@
     let bubbleTimer = null;
     let currentStopKey = "about";
     let blinkTimer = 3200;
+    let lastHopAt = -5000;
 
     // Cursor gaze tracking (normalized target offsets)
     let pointerX = null;
@@ -274,8 +275,10 @@
       facing = dir > 0 ? 1 : -1;
       runEnergy = Math.min(1.4, runEnergy + 0.72);
       sprintHeat = Math.min(1.5, sprintHeat + Math.abs(dir) * 0.34);
-      if (hopY === 0 && Math.abs(dir) >= 1 && !reducedMotion) {
-        hopVel = -78;
+      const now = performance.now();
+      if (hopY === 0 && now - lastHopAt > 360 && !reducedMotion) {
+        hopVel = -195;
+        lastHopAt = now;
       }
       state = "run";
       idleMs = 0;
@@ -297,14 +300,16 @@
     }
 
     function onDetent() {
-      if (hopY === 0 && !reducedMotion) {
-        hopVel = -64;
+      const now = performance.now();
+      if (hopY === 0 && now - lastHopAt > 320 && !reducedMotion) {
+        hopVel = -175;
+        lastHopAt = now;
       }
     }
 
     function onNudge(dir) {
       facing = dir > 0 ? 1 : -1;
-      runEnergy = 0.48;
+      runEnergy = 0.42;
       sprintHeat = 0;
       state = "run";
       idleMs = 0;
@@ -315,10 +320,12 @@
       if (isReading) return;
       runEnergy = 0;
       sprintHeat = 0;
+      facing = 1;
+      if (!reducedMotion) hopVel = -135;
       state = "wave";
       stateMs = 0;
       idleMs = 0;
-      showBubble(label, 1450);
+      showBubble(label, 1800);
     }
 
     function onReading(active) {
@@ -340,16 +347,18 @@
       if (isReading) return;
       runEnergy = 0;
       sprintHeat = 0;
+      facing = 1;
+      if (!reducedMotion) hopVel = -125;
       const now = performance.now();
       state = "curious";
       stateMs = 0;
       idleMs = 0;
-      if (now - lastExploreAt > 9500) {
+      if (now - lastExploreAt > 3200) {
         lastExploreAt = now;
         const msg =
           customLine || EXPLORE_LINES[exploreIdx % EXPLORE_LINES.length];
         exploreIdx += 1;
-        showBubble(msg, 1700);
+        showBubble(msg, 1900);
       }
     }
 
@@ -469,40 +478,48 @@
         }
       }
 
-      // Smooth gaze tracking toward cursor when calm
+      // Smooth gaze tracking: buddy turns to face your cursor and follows it clearly
       let tgtGazeX = 0;
       let tgtGazeY = 0;
       let tgtPitch = 0;
       if (
         pointerX !== null &&
         buddyBtn &&
-        (state === "sit" || state === "stand" || state === "curious") &&
+        (state === "sit" || state === "stand") &&
         !reducedMotion
       ) {
         const rect = buddyBtn.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height * 0.42;
-        const dx = (pointerX - cx) / 260;
-        const dy = (pointerY - cy) / 260;
-        tgtGazeX = Math.max(-1.4, Math.min(1.4, dx * facing * 1.4));
-        tgtGazeY = Math.max(-1.1, Math.min(1.1, dy * 1.2));
-        tgtPitch = Math.max(-10, Math.min(8, dy * 9));
+        const dxWorld = pointerX - cx;
+        const dyWorld = pointerY - cy;
+        if (Math.abs(dxWorld) > 42) {
+          facing = dxWorld >= 0 ? 1 : -1;
+        }
+        const dxLocal = dxWorld * facing;
+        tgtGazeX = Math.max(-0.8, Math.min(2.1, dxLocal / 160));
+        tgtGazeY = Math.max(-1.6, Math.min(1.4, dyWorld / 150));
+        tgtPitch = Math.max(-16, Math.min(14, (dyWorld / 260) * 16));
       } else if (state === "reading") {
-        tgtGazeX = 0.8;
-        tgtGazeY = 1.05;
-        tgtPitch = 14;
+        tgtGazeX = 1.2;
+        tgtGazeY = 1.2;
+        tgtPitch = 16;
       } else if (state === "sleep") {
-        tgtGazeX = 0.3;
+        tgtGazeX = 0.4;
         tgtGazeY = 1.1;
         tgtPitch = 28;
       } else if (state === "curious") {
-        tgtGazeX = 0.4;
-        tgtGazeY = -0.9;
-        tgtPitch = -11;
+        tgtGazeX = 1.1;
+        tgtGazeY = -1.4;
+        tgtPitch = -19;
+      } else if (state === "wave") {
+        tgtGazeX = 1.1;
+        tgtGazeY = -0.7;
+        tgtPitch = -6;
       }
-      gazeX = lerp(gazeX, tgtGazeX, Math.min(1, dt * 8));
-      gazeY = lerp(gazeY, tgtGazeY, Math.min(1, dt * 8));
-      headPitch = lerp(headPitch, tgtPitch, Math.min(1, dt * 7));
+      gazeX = lerp(gazeX, tgtGazeX, Math.min(1, dt * 10));
+      gazeY = lerp(gazeY, tgtGazeY, Math.min(1, dt * 10));
+      headPitch = lerp(headPitch, tgtPitch, Math.min(1, dt * 9));
 
       // Compute target joint angles for current state
       let tHipY, tLean, tLHip, tLKnee, tRHip, tRKnee, tLSh, tLElb, tRSh, tRElb;
@@ -541,28 +558,28 @@
         tRSh = 28 + heave * 3;
         tRElb = 20;
       } else if (state === "wave") {
-        const wv = reducedMotion ? 0 : Math.sin(t * 14) * 20;
+        const wv = reducedMotion ? 0 : Math.sin(t * 15) * 28;
         tHipY = 51.5;
-        tLean = -2;
+        tLean = -4;
         tLHip = 80;
         tLKnee = -72;
         tRHip = 70;
         tRKnee = -65;
-        tLSh = 130 + wv;
-        tLElb = 32;
-        tRSh = 18;
+        tLSh = 128 + wv;
+        tLElb = -16 + wv * 0.5;
+        tRSh = 24;
         tRElb = 14;
       } else if (state === "curious") {
         tHipY = 51.5;
-        tLean = -4;
+        tLean = -7;
         tLHip = 80;
         tLKnee = -74;
         tRHip = 70;
         tRKnee = -66;
-        tLSh = 96;
-        tLElb = 68;
-        tRSh = 20;
-        tRElb = 14;
+        tLSh = 152;
+        tLElb = -4;
+        tRSh = 26;
+        tRElb = 18;
       } else if (state === "reading") {
         const breath = reducedMotion ? 0 : Math.sin(t * 1.4) * 0.5;
         tHipY = 51.5;
@@ -697,20 +714,20 @@
 
       // Gaze + blink / sleep eyes
       if (eyeEl) {
-        eyeEl.setAttribute("cx", (2.1 + gazeX).toFixed(2));
+        eyeEl.setAttribute("cx", (1.6 + gazeX).toFixed(2));
         eyeEl.setAttribute("cy", (-0.3 + gazeY).toFixed(2));
         if (state === "sleep") {
           eyeEl.setAttribute("ry", "0.18");
         } else {
           blinkTimer -= dt * 1000;
           if (blinkTimer < 0) {
-            eyeEl.setAttribute("ry", "0.12");
+            eyeEl.setAttribute("ry", "0.14");
             if (blinkTimer < -110) {
-              eyeEl.setAttribute("ry", "0.95");
+              eyeEl.setAttribute("ry", "1.15");
               blinkTimer = 2800 + Math.random() * 3400;
             }
           } else {
-            eyeEl.setAttribute("ry", "0.95");
+            eyeEl.setAttribute("ry", "1.15");
           }
         }
       }
@@ -1689,7 +1706,7 @@
         if (userInteracted || dragging) return;
         wheel.classList.remove("is-nudging");
         wheel.style.transform = "rotate(0deg)";
-        buddy.onNudge(-1);
+        buddy.onNudge(1);
       }, 780)
     );
   }
