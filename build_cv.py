@@ -347,19 +347,18 @@ def render_json(cv: dict[str, Any]) -> str:
 
 STYLES = """
 :root {
-  --bg: #f2efe6;
-  --bg-surface: #ebe7dc;
-  --text: #161616;
-  --text-muted: #5a5a55;
-  --text-faint: #8c8c84;
+  --bg: #ffffff;
+  --bg-surface: #f5f5f2;
+  --text: #111216;
+  --text-muted: #4b4e57;
+  --text-faint: #666a75;
   --accent: #002fa7;
-  --accent-subtle: #e7ebf7;
-  --on-accent: #fff;
-  --rule: #c9c4b6;
-  --rule-light: #dcd7c9;
-  --font-display: "Syne", "DM Sans", sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --accent-subtle: #eaeffa;
+  --on-accent: #f5f4ee;
+  --rule: #d5d7dc;
+  --rule-light: #e6e7eb;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
   --space-2xs: 0.5rem;
   --space-xs: 0.75rem;
   --space-sm: 1rem;
@@ -375,16 +374,16 @@ STYLES = """
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f0e0c;
-    --bg-surface: #171512;
-    --text: #ece9e0;
-    --text-muted: #9a9589;
-    --text-faint: #6b665a;
-    --accent: #7d94ff;
-    --accent-subtle: #161b3a;
-    --on-accent: #0f0e0c;
-    --rule: #2a2822;
-    --rule-light: #23211c;
+    --bg: #0c0e14;
+    --bg-surface: #141822;
+    --text: #f3f2ed;
+    --text-muted: #b0b4c0;
+    --text-faint: #848a99;
+    --accent: #e6ff4c;
+    --accent-subtle: #1e2438;
+    --on-accent: #001f73;
+    --rule: #252b3b;
+    --rule-light: #1c212e;
     color-scheme: dark;
   }
 }
@@ -419,11 +418,10 @@ a:hover { text-decoration-thickness: 2px; }
   position: sticky;
   top: var(--space-md);
   align-self: start;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.9;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.7;
 }
 .index-title {
   margin: 0 0 var(--space-sm);
@@ -453,10 +451,11 @@ header {
 h1 {
   margin: var(--space-2xs) 0 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.4rem, 7vw, 4.4rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
 }
 h1 .surname { display: block; color: var(--accent); }
 .lede {
@@ -472,8 +471,8 @@ h1 .surname { display: block; color: var(--accent); }
   margin: var(--space-md) 0 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
 }
 .actions {
   display: flex;
@@ -482,14 +481,14 @@ h1 .surname { display: block; color: var(--accent); }
   margin-top: var(--space-md);
 }
 .btn {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--text);
   background: transparent;
   border: 1px solid var(--rule);
-  padding: 0.5rem 0.8rem;
+  border-radius: 4px;
+  padding: 0.5rem 0.9rem;
   cursor: pointer;
   text-decoration: none;
   transition: border-color var(--duration) var(--ease),
@@ -510,25 +509,25 @@ section { margin-top: var(--space-2xl); }
   margin-bottom: var(--space-md);
 }
 .section-num {
-  font-family: var(--font-mono);
-  font-size: 1.6rem;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
   color: var(--accent);
   line-height: 1;
 }
 h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-variation-settings: "opsz" 72, "SOFT" 30;
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
 }
 .section-note {
   grid-column: 2;
   margin: 0.25rem 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   color: var(--text-faint);
 }
 .prose { max-width: var(--reading); }
@@ -541,10 +540,9 @@ h2 {
   align-items: center;
   gap: 0.4rem;
   margin-bottom: var(--space-md);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 .lens-label { color: var(--text-faint); margin-right: 0.25rem; }
 .lens button {
@@ -552,7 +550,8 @@ h2 {
   color: var(--text-muted);
   background: transparent;
   border: 1px solid var(--rule);
-  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  padding: 0.3rem 0.65rem;
   cursor: pointer;
   transition: color var(--duration) var(--ease),
               border-color var(--duration) var(--ease);
@@ -585,34 +584,32 @@ summary {
 summary::-webkit-details-marker { display: none; }
 summary::before {
   content: "+";
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
   color: var(--accent);
-  line-height: 1.4;
+  line-height: 1.3;
 }
 details[open] > summary::before { content: "–"; }
 summary:hover .entry-title { color: var(--accent); }
 .entry-head { grid-column: 2; }
 .entry-title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   transition: color var(--duration) var(--ease);
 }
 .entry-org { color: var(--text-muted); font-size: 0.92rem; }
 .entry-date {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   color: var(--text-faint);
   white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .entry-meta {
   grid-column: 2 / -1;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   color: var(--text-faint);
   margin-top: 0.15rem;
 }
@@ -632,23 +629,21 @@ summary:hover .entry-title { color: var(--accent); }
 .entry-body li::marker { color: var(--accent); }
 .status {
   display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
   color: var(--accent);
   background: var(--accent-subtle);
-  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  padding: 0.1rem 0.45rem;
   margin-left: 0.4rem;
-  vertical-align: 0.15em;
+  vertical-align: 0.12em;
 }
 .keywords {
   margin: var(--space-sm) 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   color: var(--text-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .also {
   margin: var(--space-md) 0 0;
@@ -666,8 +661,8 @@ summary:hover .entry-title { color: var(--accent); }
 }
 .also .also-name { color: var(--text); font-weight: 600; }
 .also .also-date {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   color: var(--text-faint);
   white-space: nowrap;
 }
@@ -681,12 +676,11 @@ summary:hover .entry-title { color: var(--accent); }
   padding: 0.6rem 0;
 }
 .skill-name {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-faint);
-  padding-top: 0.15rem;
+  padding-top: 0.12rem;
 }
 .skill-tags { display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; }
 .tag {
@@ -699,8 +693,8 @@ footer {
   margin-top: var(--space-2xl);
   border-top: 2px solid var(--text);
   padding-top: var(--space-sm);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   color: var(--text-faint);
   line-height: 1.9;
 }
@@ -1034,7 +1028,7 @@ def render_html(cv: dict[str, Any]) -> str:
 <meta property="og:url" content="$url">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,30..80,400..600;1,9..144,30..80,400..500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <style>$styles</style>
 $json_ld

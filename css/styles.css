@@ -96,6 +96,7 @@
   position: relative;
   z-index: 10;
   overflow-y: auto;
+  touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: var(--chalk-faint) transparent;
 }
@@ -426,9 +427,9 @@
   font-weight: 500;
 }
 
-/* Scrollable inner list so 12 projects stay crisp above the dial */
+/* Dynamic height so lists breathe on tall screens without crowding the dial */
 .project-list {
-  max-height: min(46vh, 380px);
+  max-height: max(260px, calc(100dvh - 380px));
   overflow-y: auto;
   padding-right: 0.5rem;
   scrollbar-width: thin;
@@ -533,7 +534,7 @@
 
 /* Experience & Now */
 .timeline {
-  max-height: min(46vh, 380px);
+  max-height: max(260px, calc(100dvh - 380px));
   overflow-y: auto;
   padding-right: 0.5rem;
   scrollbar-width: thin;
@@ -795,6 +796,14 @@
   will-change: transform;
 }
 
+.dial-wheel.is-dragging {
+  transition: none;
+}
+
+.dial-wheel.is-nudging {
+  transition: transform 420ms var(--ease);
+}
+
 .dial-wheel::before {
   content: "";
   position: absolute;
@@ -985,6 +994,11 @@
   .project-plus {
     grid-row: 1;
     grid-column: 2;
+  }
+
+  .project-list,
+  .timeline {
+    max-height: max(220px, calc(100dvh - 340px));
   }
 
   .timeline-row {

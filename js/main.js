@@ -1,17 +1,20 @@
 /* ─────────────────────────────────────────────────────────────
    Gonzalo Cruz — Half-Dial & Ledge Buddy Interactions
-   Continuous circular dial (drag, wheel, click, arrows),
-   Web Audio tick, directional panel transitions, project filter,
-   accordion, lightbox, email copy, and interactive ledge buddy.
+   Continuous circular dial (1:1 drag + momentum snap, wheel,
+   mobile swipe, click, arrow keys), hash deep links, subtle
+   intro nudge, Web Audio tick, articulated runner with heavy-
+   sprint catch-breath state, filter, accordion & lightbox.
    ───────────────────────────────────────────────────────────── */
 
 (function () {
   "use strict";
 
   const panels = [...document.querySelectorAll(".panel[data-stop]")];
+  const stopKeys = panels.map((p) => p.dataset.stop);
   const wheel = document.getElementById("dialWheel");
   const ticksSvg = document.getElementById("dialTicks");
   const dialZone = document.getElementById("dialZone");
+  const stageMain = document.getElementById("main");
   const topbarBrand = document.getElementById("topbarBrand");
   const buddyBtn = document.getElementById("buddyBtn");
   const buddyBubble = document.getElementById("buddyBubble");
@@ -19,8 +22,23 @@
   const TOTAL = panels.length;
   // Tight 18deg spacing so neighbor labels sit cleanly on the visible upper arc
   const STEP_DEG = 18;
+  const DEG_PER_PX = STEP_DEG / 88;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
   let logicalStep = 0;
   let activeIndex = 0;
+  let currentWheelDeg = 0;
+  let userInteracted = false;
+  let nudgeTimers = [];
+
+  function cancelNudge() {
+    userInteracted = true;
+    nudgeTimers.forEach((id) => clearTimeout(id));
+    nudgeTimers = [];
+    if (wheel) wheel.classList.remove("is-nudging");
+  }
 
   // ── Subtle Web Audio mechanical tick ──
   let soundOn = true;
@@ -71,7 +89,7 @@
         1
       )}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(
         1
-      )}" stroke="rgba(245,244,238,${major ? 0.58 : 0.22})" stroke-width="${
+      )}" stroke="rgba(245,244,238,${major ? 0.62 : 0.24})" stroke-width="${
         major ? 1.3 : 0.85
       }" />`;
     }
@@ -79,6 +97,7 @@
   }
 
   // ── Mount stop buttons radially on the wheel (re-indexed around active stop) ──
+  let suppressNextStopClick = false;
   const stopEls = panels.map((panel, i) => {
     const wrap = document.createElement("div");
     wrap.className = "dial-stop";
@@ -88,6 +107,12 @@
     btn.textContent = panel.dataset.label || panel.dataset.stop;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (suppressNextStopClick) {
+        suppressNextStopClick = false;
+        return;
+      }
+      if (e.detail > 0) btn.blur();
+      cancelNudge();
       goToIndex(i);
     });
     wrap.appendChild(btn);
@@ -95,19 +120,18 @@
     return wrap;
   });
 
-  function positionStops() {
-    // Keep stops clustered around current logicalStep so neighbors are always visible left & right
+  function positionStops(centerStep = logicalStep, centerIndex = activeIndex) {
     stopEls.forEach((el, i) => {
-      let diff = i - activeIndex;
+      let diff = i - centerIndex;
       if (diff > TOTAL / 2) diff -= TOTAL;
       if (diff < -TOTAL / 2) diff += TOTAL;
-      const slot = logicalStep + diff;
+      const slot = centerStep + diff;
       el.style.transform = `rotate(${slot * STEP_DEG}deg)`;
-      el.classList.toggle("is-active", i === activeIndex);
+      el.classList.toggle("is-active", i === centerIndex);
     });
   }
 
-  // ── 60fps Articulated Ledge Buddy (runs on spin, sits & chats when idle) ──
+  // ── 60fps Articulated Ledge Buddy (runs on spin, pants after heavy sprint, sits when idle) ──
   const buddy = (function createBuddy() {
     const rig = document.getElementById("buddyRig");
     const legF = document.getElementById("bLegFront");
@@ -122,12 +146,8 @@
     const dust2 = document.getElementById("dust2");
 
     if (!rig || !legF || !torso) {
-      return { onSpin() {}, onSection() {} };
+      return { onSpin() {}, onDrag() {}, onNudge() {}, onSection() {} };
     }
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
 
     const IDLE_LINES = {
       about: ["spin the wheel", "scroll works too", "madrid -> world"],
@@ -140,15 +160,16 @@
       contact: ["say hi", "click to copy"],
     };
 
-    // Pose state (smoothly damped every frame)
-    let state = "sit"; // "run" | "stand" | "sit"
+    // State machine: "run" | "pant" | "stand" | "sit"
+    let state = "sit";
     let facing = 1; // 1 = right, -1 = left
-    let runEnergy = 0; // 0..1 decays smoothly after spin
+    let runEnergy = 0; // 0..1.4 (above 1.0 = full sprint)
+    let sprintHeat = 0; // accumulates with rapid spins; triggers catch-breath when stopping
     let runPhase = 0;
-    let sitBlend = 1; // 0 = standing/running, 1 = seated on rim
     let hopY = 0;
     let hopVel = 0;
     let idleMs = 0;
+    let stateMs = 0;
     let nextChatMs = 6500;
     let chatIdx = 0;
     let bubbleTimer = null;
@@ -157,16 +178,16 @@
 
     // Smoothed joint angles (degrees, relative to vertical down = 0, forward = +)
     const J = {
-      hipY: 51,
-      lean: 4,
-      lHip: 78,
+      hipY: 51.5,
+      lean: 3,
+      lHip: 80,
       lKnee: -72,
-      rHip: 66,
-      rKnee: -64,
-      lSh: 26,
+      rHip: 70,
+      rKnee: -65,
+      lSh: 24,
       lElb: 18,
-      rSh: 16,
-      rElb: 14,
+      rSh: 14,
+      rElb: 16,
     };
 
     const lerp = (a, b, k) => a + (b - a) * k;
@@ -204,15 +225,44 @@
       buddyBubble.classList.remove("is-shown");
     }
 
-    function onSpin(dir) {
+    function triggerRun(dir, boost = 0.65, heatGain = 0.28) {
       if (dir === 0) return;
-      // Wheel turns left when dir > 0 -> character runs right (+1) to stay on top
+      // Wheel turns counter-clockwise when step increases -> run right to stay on top
       facing = dir > 0 ? 1 : -1;
-      runEnergy = Math.min(1, runEnergy + 0.65);
+      runEnergy = Math.min(1.4, runEnergy + boost);
+      sprintHeat = Math.min(1.5, sprintHeat + heatGain);
       state = "run";
       idleMs = 0;
+      stateMs = 0;
       nextChatMs = 7000;
       hideBubble();
+    }
+
+    function onSpin(dir) {
+      triggerRun(dir, 0.72, Math.abs(dir) * 0.34);
+    }
+
+    function onDrag(deltaDeg, speedRatio) {
+      if (Math.abs(deltaDeg) < 0.08) return;
+      // Negative wheel delta means advancing clockwise/rightward on stops
+      facing = deltaDeg < 0 ? 1 : -1;
+      const targetEnergy = Math.min(1.4, 0.42 + speedRatio * 0.98);
+      runEnergy = Math.max(runEnergy, targetEnergy);
+      sprintHeat = Math.min(1.5, sprintHeat + Math.abs(deltaDeg) * 0.028);
+      state = "run";
+      idleMs = 0;
+      stateMs = 0;
+      hideBubble();
+    }
+
+    function onNudge(dir) {
+      // Gentle two-step wake-up on landing
+      facing = dir > 0 ? 1 : -1;
+      runEnergy = 0.48;
+      sprintHeat = 0;
+      state = "run";
+      idleMs = 0;
+      stateMs = 0;
     }
 
     function onSection(stopKey) {
@@ -222,6 +272,7 @@
     if (buddyBtn) {
       buddyBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        cancelNudge();
         buddyBtn.blur();
         playTick(1720);
         hopVel = -195;
@@ -242,19 +293,41 @@
 
       // Update run energy & state machine
       if (runEnergy > 0.02) {
-        runEnergy = Math.max(0, runEnergy - dt * 1.45);
+        runEnergy = Math.max(0, runEnergy - dt * 1.4);
         state = "run";
         idleMs = 0;
+        stateMs += dt * 1000;
       } else {
         runEnergy = 0;
         idleMs += dt * 1000;
+        stateMs += dt * 1000;
+
         if (state === "run") {
-          state = "stand";
-          idleMs = 0;
-        } else if (state === "stand" && idleMs > 2600) {
-          state = "sit";
-          idleMs = 0;
-          nextChatMs = 3600;
+          if (sprintHeat >= 0.85) {
+            state = "pant";
+            stateMs = 0;
+            idleMs = 0;
+          } else {
+            state = "stand";
+            stateMs = 0;
+            idleMs = 0;
+          }
+        } else if (state === "pant") {
+          sprintHeat = Math.max(0, sprintHeat - dt * 0.65);
+          if (stateMs > 1750) {
+            sprintHeat = 0;
+            state = "stand";
+            stateMs = 0;
+            idleMs = 0;
+          }
+        } else if (state === "stand") {
+          sprintHeat = Math.max(0, sprintHeat - dt * 0.5);
+          if (idleMs > 2200) {
+            state = "sit";
+            stateMs = 0;
+            idleMs = 0;
+            nextChatMs = 3800;
+          }
         } else if (state === "sit" && idleMs >= nextChatMs) {
           const lines = IDLE_LINES[currentStopKey] || ["hey"];
           showBubble(lines[chatIdx % lines.length], 2600);
@@ -278,26 +351,41 @@
       let tHipY, tLean, tLHip, tLKnee, tRHip, tRKnee, tLSh, tLElb, tRSh, tRElb;
 
       if (state === "run" && !reducedMotion) {
-        sitBlend = lerp(sitBlend, 0, Math.min(1, dt * 14));
-        const speed = 10.5 + runEnergy * 7.5;
+        const turbo = Math.max(0, Math.min(1, sprintHeat - 0.55));
+        const speed = 10.5 + runEnergy * 8.5 + turbo * 4.5;
         runPhase += dt * speed;
         const s = Math.sin(runPhase);
         const sOpp = Math.sin(runPhase + Math.PI);
-        const bounce = Math.abs(Math.cos(runPhase)) * 3.4;
+        const bounce = Math.abs(Math.cos(runPhase)) * (3.2 + turbo * 1.4);
 
         tHipY = 41.5 - bounce;
-        tLean = 19 + runEnergy * 7;
-        tLHip = s * 46 + 6;
-        tLKnee = Math.max(0, -Math.cos(runPhase) * 58 + 26) * -1;
-        tRHip = sOpp * 46 + 6;
-        tRKnee = Math.max(0, -Math.cos(runPhase + Math.PI) * 58 + 26) * -1;
-        tLSh = sOpp * 44;
-        tLElb = 48;
-        tRSh = s * 44;
-        tRElb = 48;
+        tLean = 18 + runEnergy * 6.5 + turbo * 6;
+        const stride = 44 + turbo * 10;
+        tLHip = s * stride + 6;
+        tLKnee = Math.max(0, -Math.cos(runPhase) * (58 + turbo * 10) + 26) * -1;
+        tRHip = sOpp * stride + 6;
+        tRKnee =
+          Math.max(0, -Math.cos(runPhase + Math.PI) * (58 + turbo * 10) + 26) *
+          -1;
+        tLSh = sOpp * (42 + turbo * 12);
+        tLElb = 48 + turbo * 12;
+        tRSh = s * (42 + turbo * 12);
+        tRElb = 48 + turbo * 12;
+      } else if (state === "pant") {
+        // Catching breath: hunched forward, hands near knees, rhythmic heave
+        const heave = reducedMotion ? 0 : Math.sin(t * 7.8);
+        tHipY = 44.2 + heave * 0.9;
+        tLean = 32 + heave * 4.2;
+        tLHip = 18;
+        tLKnee = -24;
+        tRHip = 10;
+        tRKnee = -18;
+        tLSh = 36 + heave * 3;
+        tLElb = 24;
+        tRSh = 28 + heave * 3;
+        tRElb = 20;
       } else if (state === "stand") {
-        sitBlend = lerp(sitBlend, 0, Math.min(1, dt * 7));
-        const breath = Math.sin(t * 2.4) * 0.6;
+        const breath = reducedMotion ? 0 : Math.sin(t * 2.4) * 0.6;
         tHipY = 41.5 + breath * 0.4;
         tLean = 2 + breath;
         tLHip = 8;
@@ -310,7 +398,6 @@
         tRElb = 10;
       } else {
         // Seated calmly on the rim of the dial, legs dangling & swinging gently
-        sitBlend = lerp(sitBlend, 1, Math.min(1, dt * 5.5));
         const sw1 = reducedMotion ? 0 : Math.sin(t * 2.1) * 10;
         const sw2 = reducedMotion ? 0 : Math.sin(t * 2.1 + 1.9) * 10;
         const breath = reducedMotion ? 0 : Math.sin(t * 1.6) * 0.8;
@@ -326,8 +413,8 @@
         tRElb = 16;
       }
 
-      // Smoothly damp every joint (higher responsiveness when breaking into a run)
-      const k = Math.min(1, dt * (state === "run" ? 22 : 9.5));
+      // Smoothly damp every joint (faster response when breaking into a sprint)
+      const k = Math.min(1, dt * (state === "run" ? 23 : 9.5));
       J.hipY = lerp(J.hipY, tHipY, k);
       J.lean = lerp(J.lean, tLean, k);
       J.lHip = lerp(J.lHip, tLHip, k);
@@ -339,7 +426,6 @@
       J.rSh = lerp(J.rSh, tRSh, k);
       J.rElb = lerp(J.rElb, tRElb, k);
 
-      // Build torso, neck, head, arms, and legs in local space (origin x=32)
       const hipX = 0;
       const hipY = J.hipY + hopY;
       const torsoLen = 14.5;
@@ -360,7 +446,6 @@
         ).toFixed(1)})`
       );
 
-      // Legs (thigh 8.5, shin 8.5, small foot 3.2)
       legF.setAttribute(
         "d",
         limbPath(hipX, hipY, J.lHip, 8.5, J.lKnee, 8.5, 3.2)
@@ -370,7 +455,6 @@
         limbPath(hipX, hipY, J.rHip, 8.5, J.rKnee, 8.5, 3.2)
       );
 
-      // Arms (upper 6.2, forearm 5.8)
       const armOx = shX - Math.sin(rad(J.lean)) * 2.2;
       const armOy = shY + Math.cos(rad(J.lean)) * 2.2;
       armF.setAttribute(
@@ -382,17 +466,21 @@
         limbPath(armOx, armOy, J.rSh, 6.2, J.rElb, 5.8, 0)
       );
 
-      // Subtle dust puffs behind feet while sprinting
+      // Subtle dust puffs behind feet while sprinting (more prominent during turbo sprint)
       if (dustGrp && dust1 && dust2) {
-        const dustAlpha = state === "run" ? Math.min(0.85, runEnergy * 1.1) : 0;
+        const dustAlpha =
+          state === "run" ? Math.min(0.95, runEnergy * 0.95) : 0;
         dustGrp.setAttribute("opacity", dustAlpha.toFixed(2));
         if (dustAlpha > 0.05) {
+          const turbo = Math.max(0, Math.min(1, sprintHeat - 0.55));
           const p1 = (runPhase * 0.7) % 1;
           const p2 = (runPhase * 0.7 + 0.5) % 1;
-          dust1.setAttribute("cx", (32 - facing * (9 + p1 * 12)).toFixed(1));
-          dust1.setAttribute("cy", (56 - p1 * 4).toFixed(1));
-          dust2.setAttribute("cx", (32 - facing * (12 + p2 * 14)).toFixed(1));
-          dust2.setAttribute("cy", (54 - p2 * 5).toFixed(1));
+          dust1.setAttribute("cx", (32 - facing * (9 + p1 * (12 + turbo * 7))).toFixed(1));
+          dust1.setAttribute("cy", (56 - p1 * (4 + turbo * 2)).toFixed(1));
+          dust1.setAttribute("r", (1.3 + turbo * 0.7).toFixed(2));
+          dust2.setAttribute("cx", (32 - facing * (12 + p2 * (14 + turbo * 8))).toFixed(1));
+          dust2.setAttribute("cy", (54 - p2 * (5 + turbo * 2)).toFixed(1));
+          dust2.setAttribute("r", (1.0 + turbo * 0.6).toFixed(2));
         }
       }
 
@@ -412,86 +500,258 @@
     }
 
     requestAnimationFrame(frame);
-    return { onSpin, onSection };
+    return { onSpin, onDrag, onNudge, onSection };
   })();
 
+  // ── Hash deep links (#about, #cdi, #control-tower, ...) ──
+  function readHashIndex() {
+    const hash = window.location.hash.replace(/^#/, "").trim();
+    if (!hash) return -1;
+    return stopKeys.indexOf(hash);
+  }
+
+  function syncHash(key, replace = false) {
+    const target = key === "about" ? window.location.pathname + window.location.search : `#${key}`;
+    if (key === "about" && !window.location.hash) return;
+    if (`#${key}` === window.location.hash) return;
+    try {
+      if (replace) {
+        window.history.replaceState(null, "", target);
+      } else {
+        window.history.pushState(null, "", target);
+      }
+    } catch {
+      // ignore history errors on file:// origins
+    }
+  }
+
   // ── Navigate to stop ──
-  function setStep(nextStep, silent = false) {
+  function setStep(nextStep, opts = {}) {
+    const {
+      silent = false,
+      updateHistory = true,
+      replaceHistory = false,
+      forceAnimate = false,
+    } = opts;
     const dir = nextStep - logicalStep;
     logicalStep = nextStep;
     const nextIndex = ((logicalStep % TOTAL) + TOTAL) % TOTAL;
+    const changedPanel = nextIndex !== activeIndex;
 
-    if (!silent && dir !== 0) {
+    if (!silent && (dir !== 0 || forceAnimate)) {
       playTick();
-      buddy.onSpin(dir);
+      buddy.onSpin(dir || 1);
     }
 
     activeIndex = nextIndex;
-    buddy.onSection(panels[activeIndex]?.dataset.stop || "about");
+    currentWheelDeg = -logicalStep * STEP_DEG;
+    const stopKey = panels[activeIndex]?.dataset.stop || "about";
+    buddy.onSection(stopKey);
     positionStops();
-    wheel.style.transform = `rotate(${-logicalStep * STEP_DEG}deg)`;
+    wheel.classList.remove("is-dragging", "is-nudging");
+    wheel.style.transform = `rotate(${currentWheelDeg}deg)`;
 
-    panels.forEach((p, i) => {
-      p.classList.remove("is-active", "enter-right", "enter-left");
-      if (i === activeIndex) {
-        p.classList.add("is-active");
-        if (!silent && dir !== 0) {
-          p.classList.add(dir > 0 ? "enter-right" : "enter-left");
+    if (changedPanel || silent) {
+      panels.forEach((p, i) => {
+        p.classList.remove("is-active", "enter-right", "enter-left");
+        if (i === activeIndex) {
+          p.classList.add("is-active");
+          if (!silent && dir !== 0) {
+            p.classList.add(dir > 0 ? "enter-right" : "enter-left");
+          }
         }
-      }
-    });
+      });
 
-    const stageMain = document.getElementById("main");
-    if (stageMain) stageMain.scrollTop = 0;
+      if (stageMain) stageMain.scrollTop = 0;
+    }
 
     if (topbarBrand) {
       topbarBrand.classList.toggle("is-hidden", activeIndex === 0);
     }
+
+    if (updateHistory) {
+      syncHash(stopKey, replaceHistory);
+    }
   }
 
-  function goToIndex(targetIndex) {
+  function goToIndex(targetIndex, opts = {}) {
     let diff = targetIndex - activeIndex;
     if (diff > TOTAL / 2) diff -= TOTAL;
     if (diff < -TOTAL / 2) diff += TOTAL;
-    if (diff !== 0) setStep(logicalStep + diff);
+    if (diff !== 0) setStep(logicalStep + diff, opts);
   }
+
+  window.addEventListener("popstate", () => {
+    cancelNudge();
+    const idx = readHashIndex();
+    const target = idx >= 0 ? idx : 0;
+    if (target !== activeIndex) {
+      goToIndex(target, { updateHistory: false });
+    }
+  });
 
   if (topbarBrand) {
-    topbarBrand.addEventListener("click", () => goToIndex(0));
+    topbarBrand.addEventListener("click", () => {
+      cancelNudge();
+      goToIndex(0);
+    });
   }
 
-  // Jump links inside panels (e.g. jump to Clinical Doc or Control Tower)
   document.querySelectorAll("[data-jump]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      cancelNudge();
       const targetId = btn.dataset.jump;
-      const idx = panels.findIndex((p) => p.dataset.stop === targetId);
+      const idx = stopKeys.indexOf(targetId);
       if (idx >= 0) goToIndex(idx);
     });
   });
 
-  // ── Drag the half-dial left/right ──
-  let dragStartX = null;
-  let dragBaseStep = 0;
+  // ── 1:1 Dial Drag with Velocity & Magnetic Snap ──
+  let dragging = false;
+  let pointerCaptured = false;
+  let dragStartX = 0;
+  let dragStartDeg = 0;
+  let lastDragX = 0;
+  let lastDragTime = 0;
+  let velDegPerSec = 0;
+  let lastDetentStep = 0;
+  let movedEnough = false;
 
   if (dialZone) {
     dialZone.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button")) return;
+      if (e.target.closest("#buddyBtn")) return;
+      cancelNudge();
+      dragging = true;
+      pointerCaptured = false;
+      movedEnough = false;
+      suppressNextStopClick = false;
       dragStartX = e.clientX;
-      dragBaseStep = logicalStep;
-      dialZone.setPointerCapture(e.pointerId);
+      lastDragX = e.clientX;
+      lastDragTime = performance.now();
+      dragStartDeg = currentWheelDeg;
+      velDegPerSec = 0;
+      lastDetentStep = Math.round(-currentWheelDeg / STEP_DEG);
     });
 
     dialZone.addEventListener("pointermove", (e) => {
-      if (dragStartX === null) return;
-      const dx = e.clientX - dragStartX;
-      const delta = Math.round(-dx / 85);
-      const target = dragBaseStep + delta;
-      if (target !== logicalStep) setStep(target);
+      if (!dragging) return;
+      const now = performance.now();
+      const dxTotal = e.clientX - dragStartX;
+      const dxFrame = e.clientX - lastDragX;
+      const dt = Math.max(0.008, (now - lastDragTime) / 1000);
+
+      if (!movedEnough) {
+        if (Math.abs(dxTotal) <= 5) return;
+        movedEnough = true;
+        suppressNextStopClick = true;
+        wheel.classList.add("is-dragging");
+        if (!pointerCaptured) {
+          try {
+            dialZone.setPointerCapture(e.pointerId);
+            pointerCaptured = true;
+          } catch {
+            // ignore synthetic pointer events
+          }
+        }
+      }
+
+      const nextDeg = dragStartDeg + dxTotal * DEG_PER_PX;
+      const deltaDeg = nextDeg - currentWheelDeg;
+      currentWheelDeg = nextDeg;
+
+      const instVel = (dxFrame * DEG_PER_PX) / dt;
+      velDegPerSec = velDegPerSec * 0.55 + instVel * 0.45;
+      lastDragX = e.clientX;
+      lastDragTime = now;
+
+      wheel.style.transform = `rotate(${currentWheelDeg}deg)`;
+
+      // Feed real drag speed to the runner
+      const speedRatio = Math.min(1, Math.abs(velDegPerSec) / 220);
+      buddy.onDrag(deltaDeg, speedRatio);
+
+      // Click detents & re-center labels live as wheel crosses each stop
+      const hoverStep = Math.round(-currentWheelDeg / STEP_DEG);
+      if (hoverStep !== lastDetentStep) {
+        lastDetentStep = hoverStep;
+        playTick(1320);
+        const hoverIdx = ((hoverStep % TOTAL) + TOTAL) % TOTAL;
+        positionStops(hoverStep, hoverIdx);
+      }
     });
 
-    dialZone.addEventListener("pointerup", () => {
-      dragStartX = null;
-    });
+    function finishDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      wheel.classList.remove("is-dragging");
+      if (pointerCaptured && dialZone.hasPointerCapture(e.pointerId)) {
+        dialZone.releasePointerCapture(e.pointerId);
+      }
+      pointerCaptured = false;
+
+      if (!movedEnough) {
+        return;
+      }
+
+      // Clear click suppression shortly after pointerup in case no click fired
+      setTimeout(() => {
+        suppressNextStopClick = false;
+      }, 60);
+
+      // Momentum projection capped to ±2.5 stops for controlled feel
+      const momentum = Math.max(
+        -STEP_DEG * 2.5,
+        Math.min(STEP_DEG * 2.5, velDegPerSec * 0.16)
+      );
+      const projectedDeg = currentWheelDeg + momentum;
+      const targetStep = Math.round(-projectedDeg / STEP_DEG);
+      setStep(targetStep, { silent: targetStep === logicalStep });
+    }
+
+    dialZone.addEventListener("pointerup", finishDrag);
+    dialZone.addEventListener("pointercancel", finishDrag);
+  }
+
+  // ── Mobile horizontal swipe on the main stage ──
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  let touchActive = false;
+
+  if (stageMain) {
+    stageMain.addEventListener(
+      "touchstart",
+      (e) => {
+        const lightbox = document.getElementById("lightbox");
+        if (lightbox && lightbox.classList.contains("is-open")) return;
+        if (e.touches.length !== 1) return;
+        cancelNudge();
+        touchActive = true;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = performance.now();
+      },
+      { passive: true }
+    );
+
+    stageMain.addEventListener(
+      "touchend",
+      (e) => {
+        if (!touchActive || e.changedTouches.length !== 1) return;
+        touchActive = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const elapsed = performance.now() - touchStartTime;
+        if (
+          elapsed < 700 &&
+          Math.abs(dx) > 48 &&
+          Math.abs(dx) > Math.abs(dy) * 1.35
+        ) {
+          setStep(logicalStep + (dx < 0 ? 1 : -1));
+        }
+      },
+      { passive: true }
+    );
   }
 
   // ── Mouse wheel turns the dial (unless scrolling inside a scrollable list) ──
@@ -512,6 +772,7 @@
       }
 
       if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
+      cancelNudge();
       if (wheelLock) return;
       wheelLock = true;
       const delta =
@@ -524,7 +785,7 @@
     { passive: true }
   );
 
-  // ── Keyboard navigation ──
+  // ── Keyboard navigation (Arrow keys + Escape in lightbox only) ──
   document.addEventListener("keydown", (e) => {
     const lightbox = document.getElementById("lightbox");
     if (lightbox && lightbox.classList.contains("is-open")) {
@@ -533,8 +794,14 @@
       if (e.key === "ArrowRight") stepLightbox(1);
       return;
     }
-    if (e.key === "ArrowRight") setStep(logicalStep + 1);
-    if (e.key === "ArrowLeft") setStep(logicalStep - 1);
+    if (e.key === "ArrowRight") {
+      cancelNudge();
+      setStep(logicalStep + 1);
+    }
+    if (e.key === "ArrowLeft") {
+      cancelNudge();
+      setStep(logicalStep - 1);
+    }
   });
 
   // ── Sound toggle ──
@@ -689,5 +956,29 @@
     });
   });
 
-  setStep(0, true);
+  // ── Initial stop from URL hash + subtle intro nudge on default landing ──
+  const initialIdx = readHashIndex();
+  setStep(initialIdx >= 0 ? initialIdx : 0, {
+    silent: true,
+    updateHistory: false,
+  });
+
+  if (initialIdx < 0 && !reducedMotion && wheel) {
+    nudgeTimers.push(
+      setTimeout(() => {
+        if (userInteracted || dragging) return;
+        wheel.classList.add("is-nudging");
+        wheel.style.transform = "rotate(-5.5deg)";
+        buddy.onNudge(1);
+      }, 300)
+    );
+    nudgeTimers.push(
+      setTimeout(() => {
+        if (userInteracted || dragging) return;
+        wheel.classList.remove("is-nudging");
+        wheel.style.transform = "rotate(0deg)";
+        buddy.onNudge(-1);
+      }, 780)
+    );
+  }
 })();
