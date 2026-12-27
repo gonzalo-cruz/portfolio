@@ -1,33 +1,34 @@
 # Portfolio — Gonzalo Cruz Gómez
 
-Personal portfolio site and CV for Gonzalo Cruz Gómez, Data Science & Engineering student at URJC.
+Personal portfolio site, interactive CV, writing notes, and terminal TUI for Gonzalo Cruz Gómez — Data Intelligence Platform intern at Repsol and final-year Data Science & Engineering student at URJC.
 
 Live at: **https://gonzalo-cruz.github.io/portfolio/**
 
 ## Contents
 
-- `index.html` — single-file portfolio site (vanilla HTML/CSS/JS)
-- `css/` — `tokens.css` (light/dark tokens), `base.css` (reset & typography base), `styles.css` (layout, interactive project stage, accordion index & lightbox)
-- `js/` — theme toggle, nav, scroll progress, reveal, interactive project stage, lightbox, project filter & accordion, email copy
-- `images/control-tower/` — product captures of the Control Tower, copied from its repo
-- `images/clinical-doc-intelligence/` — captures of the live Clinical Document Intelligence workbench (desktop and phone) and its Benchmark 1.0 leaderboard
-- `cv/` — interactive CV with an index, expandable detail per entry, and a print stylesheet
-- `CV.pdf` — up-to-date curriculum vitae (one page, the submission artifact)
-- `CV.md` — machine-readable CV for agents
-- `cv/cv.json` — the same CV in JSON Resume format
-- `llms.txt` — stable pointers so agents fetch the Markdown instead of scraping HTML
-- `cv.toml` — the canonical CV source; `build_cv.py` renders the Markdown, JSON and HTML views from it
+- `index.html` — Klein Blue frameless half-dial portfolio (vanilla HTML/CSS/JS, zero build step)
+- `css/` — `tokens.css` (Klein Blue `#002FA7`, chalk `#F5F4EE`, acid `#E6FF4C`), `base.css`, `styles.css`
+- `js/main.js` — 60fps damped flywheel dial (1:1 drag + viscous coasting, wheel, mobile swipe, arrows), hash deep links, `?role=fde|de|ai|ds` lens, interactive CDI `Explore α` & Control Tower `Explore ROI` demos, Markdown essay reader, fullscreen lightbox, and articulated SVG rim character
+- `writing/` — zero-build Markdown blog (`posts.json`, `feed.xml`, post `.md` files)
+- `images/` — `og-card.png` (1200×630 social card), `clinical-doc-intelligence/`, `control-tower/`
+- `cv/` — interactive CV (`Fraunces` + `Instrument Sans`, printable A4) generated from `cv.toml`
+- `CV.pdf` / `CV_print.pdf` — one-page compiled PDFs from `CV.tex` / `CV_print.tex`
+- `CV.md` / `cv/cv.json` / `llms.txt` — machine-readable views for agents
+- `portfolio_cli.py` — Textual TUI version in matching Klein Blue palette
+- `robots.txt` / `sitemap.xml` — crawler hints
 
-## CV
+## Views
 
-One source, four views. Edit `cv.toml`, then:
+- Human: `/` (supports `?role=fde`, `?role=de`, `?role=ai`, `?role=ds`, and `#cdi`, `#control-tower`, `#writing/<slug>`)
+- CV: `/cv/` (print-ready) and `/CV.pdf` (one-page PDF)
+- Terminal: `uvx --with textual python portfolio_cli.py`
+- Agents: `/llms.txt`, `/CV.md`, `/cv/cv.json`
 
-```bash
-python3 build_cv.py     # or: uv run --python 3.11 --no-project python build_cv.py
-```
-
-The LaTeX CV is hand-tuned and stays that way. To recompile the PDF:
+## Build & checks
 
 ```bash
-pdflatex CV.tex
+python3 build_cv.py             # regenerate CV.md, cv/cv.json, cv/index.html
+python3 build_cv.py --check     # verify generated outputs match cv.toml
+pdflatex CV.tex                 # recompile 1-page PDF (and CV_print.tex)
+pre-commit run --all-files
 ```

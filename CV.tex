@@ -6,9 +6,12 @@
 %----------------------------------------------------------------------------------------
 %    PACKAGES
 %----------------------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
 \usepackage{url}
 \usepackage[usenames,dvipsnames]{xcolor}
-\usepackage[left=1.0cm,top=1.0cm,right=1.0cm,bottom=1.0cm]{geometry}
+\usepackage[left=0.95cm,top=0.72cm,right=0.95cm,bottom=0.72cm]{geometry}
 \usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage{titlesec}
@@ -22,33 +25,25 @@
 
 % Custom \section formatting
 \titleformat{\section}{\large\scshape\raggedright}{}{0em}{}[\titlerule]
-\titlespacing{\section}{0pt}{10pt}{7pt}
+\titlespacing{\section}{0pt}{6pt}{3.5pt}
 
-% Link Colors
-\definecolor{linkcolour}{rgb}{0,0.2,0.6}
+% Link Colors (Klein Blue)
+\definecolor{linkcolour}{HTML}{002FA7}
 \hypersetup{colorlinks,breaklinks,urlcolor=linkcolour,linkcolor=linkcolour}
 
 % SHORT job entry: Title | Date
 \newenvironment{jobshort}[2]
-    {
-    \begin{tabularx}{\linewidth}{@{}l X r@{}}
-    \textbf{#1} & \hfill & \small #2 \\[3pt]
-    \end{tabularx}
-    }
-    {}
+    {\noindent\textbf{#1}\hfill{\small #2}\par\vspace{1pt}}
+    {\par\vspace{3pt}}
 
 % LONG job entry: Title | Tech Stack | Bullets
 \newenvironment{joblong}[2]
-    {
-    \begin{tabularx}{\linewidth}{@{}l X r@{}}
-    \textbf{#1} & \hfill & \textit{\small #2} \\[3pt]
-    \end{tabularx}
-    \begin{minipage}[t]{\linewidth}
-    \begin{itemize}[nosep,after=\strut,leftmargin=1em,itemsep=2pt,label=\textbullet]
+    {%
+    \noindent\textbf{#1}\hfill{\textit{\small #2}}\par\vspace{1.5pt}%
+    \begin{itemize}[nosep,leftmargin=1em,itemsep=1pt,label=\textbullet]%
     }
-    {
-    \end{itemize}
-    \end{minipage}\vspace{6pt}
+    {%
+    \end{itemize}\vspace{3.5pt}%
     }
 
 %----------------------------------------------------------------------------------------
@@ -61,51 +56,17 @@
 %    HEADER
 %----------------------------------------------------------------------------------------
 \begin{center}
-    {\LARGE \scshape Gonzalo Cruz Gómez} \\ \vspace{3pt}
-    \small
+    {\LARGE \scshape Gonzalo Cruz Gómez} \\ \vspace{2pt}
+    {\footnotesize
+    Madrid, Spain $|$
     \href{mailto:gonza.c.gomez03@gmail.com}{gonza.c.gomez03@gmail.com} $|$
     \href{https://github.com/gonzalo-cruz}{github.com/gonzalo-cruz} $|$
-    \href{https://gonzalo-cruz.github.io/portfolio/}{gonzalo-cruz.github.io/portfolio/}
+    \href{https://www.linkedin.com/in/gonzalo-cruz-gomez-788516235}{linkedin.com/in/gonzalo-cruz-gomez} $|$
+    \href{https://gonzalo-cruz.github.io/portfolio/}{gonzalo-cruz.github.io/portfolio/}}
 \end{center}
 
-\vspace{6pt}
-{\small Data Science \& Engineering undergraduate (URJC, graduating June 2027) with a background in Telecommunications Engineering. Builds data systems end to end: orchestration, streaming, and models that hold up on real data. Currently on Repsol's Data Intelligence Platform team; founder of Asociación Datalab.}
-
-%----------------------------------------------------------------------------------------
-%    EDUCATION
-%----------------------------------------------------------------------------------------
-\section{Education}
-\begin{tabularx}{\linewidth}{@{}l X r@{}}
-\textbf{B.S. Data Science \& Engineering} & \textbf{URJC} & \textit{2024 -- 2027} \\
-\multicolumn{3}{@{}l@{}}{\small \quad $\bullet$ \parbox[t]{0.93\linewidth}{\small Final year (expected graduation June 2027). Completed two academic years in one (2024--2025). Coursework: ML, Distributed Systems, Deep Learning, HPC, Statistical Inference.}} \\[5pt]
-\textbf{B.S. Telecommunications Engineering} & \textbf{UC3M} & \textit{2020 -- 2023} \\
-\multicolumn{3}{@{}l@{}}{\small \quad $\bullet$ 120+ credits in Networking, Physics and Signal Processing. Transferred to specialize in Data Science.} \\[5pt]
-\textbf{Certificate of Advanced English (C2)} & Cambridge Assessment & \textit{2019}
-\end{tabularx}
-
-%----------------------------------------------------------------------------------------
-%    PROJECTS
-%----------------------------------------------------------------------------------------
-\section{Projects}
-
-\begin{joblong}{TripAdvisor Restaurants Data Pipeline}{Python, Apache Airflow, PySpark, Kafka, FastAPI, React}
-\item Orchestrated a 5-task Airflow DAG (ETL + ML + streaming) over \textbf{1M+ rows} in 50k-row chunks: extract, clean, EDA, preprocess (normalization, OHE/label encoding by cardinality, incremental PCA), stream to Kafka.
-\item Applied PySpark ML KMeans clustering with automatic K selection via silhouette scoring (K = 10--80); OHE or label encoding per column based on cardinality; all parameters in \texttt{config.toml}.
-\item Built dual Spark Structured Streaming consumers: a fast filter path and an ML-scored path computing centroid distances and writing timestamped classifications in real time.
-\item Developed a full-stack web app (FastAPI + React/Vite): restaurant search via cosine similarity within clusters; live scoring tab pushing KMeans classifications to the browser via Server-Sent Events.
-\end{joblong}
-
-\begin{joblong}{Forest Fire Spread Prediction}{R, GLMs, GAMs, Statistical Modeling}
-\item Built GLM and GAM regression models to predict fire-burned area from meteorological covariates; GAMs outperformed GLMs on held-out data with lower residual variance.
-\item Resolved severe data quality issues (high skew, missing values, near-zero-variance predictors) via log transformation, imputation, and feature selection.
-\item Applied cross-validation to compare model fits; selected GAMs as the final model based on lower RMSE and better capture of non-linear covariate effects.
-\end{joblong}
-
-\begin{joblong}{Stroke Risk Classification}{Python, Scikit-learn, TensorFlow, ANN}
-\item Binary classification on an imbalanced clinical dataset (5,110 patients, $\sim$5\% positive), where a missed stroke costs far more than a false alarm: SMOTE for rebalancing, RFECV for feature selection, decision threshold moved explicitly.
-\item Final model was \textbf{logistic regression at 0.88 recall and 0.84 AUC}, reported on AUC-ROC and F1 rather than accuracy.
-\item Benchmarked an MLP on the same split; the linear model held the recall/precision trade-off better, so the extra capacity did not earn its place.
-\end{joblong}
+\vspace{4pt}
+{\small Final-year Data Science \& Engineering undergraduate (URJC, graduating June 2027) with a Telecommunications Engineering foundation. Builds production data and AI systems end to end: pipelines, optimization solvers, conformal risk control, and verifiable evaluation. Currently on Repsol's Data Intelligence Platform team; founder of Asociación Datalab.}
 
 %----------------------------------------------------------------------------------------
 %    EXPERIENCE
@@ -113,28 +74,70 @@
 \section{Experience}
 
 \begin{jobshort}{Data Intelligence Platform Intern --- Repsol}{Sep 2026 -- Mar 2027}
-\small Talent Energy internship on the Data Intelligence Platform team, Madrid. Pipelines, orchestration and the infrastructure that keeps data moving.
+{\small Talent Energy internship on the Data Intelligence Platform team, Madrid Campus. Production data pipelines, orchestration, and platform infrastructure running alongside final-year coursework.}
 \end{jobshort}
 
-\vspace{6pt}
-\begin{jobshort}{Founder \& President --- Asociación Datalab}{May 2025 -- Present}
-\small Established the university's first Data Science student association: defined the strategic roadmap, handled legal registration, and organized technical workshops.
+\begin{jobshort}{Founder \& President --- Asociación Datalab (URJC)}{May 2025 -- Present}
+{\small Founded URJC's first Data Science student association: defined the strategic roadmap, handled legal registration, organized technical workshops, and led collaborative engineering projects.}
 \end{jobshort}
 
-\vspace{6pt}
 \begin{jobshort}{Private Tutor --- Mathematics \& Physics}{Sep 2021 -- Jun 2026}
-\small Mentored high-school students over 5 years, achieving a \textbf{100\% pass rate} and helping 90\% of students improve by at least 3 grade points through personalized plans.
+{\small Mentored high-school students over 5 years in calculus, linear algebra, mechanics, and electromagnetism, achieving a \textbf{100\% pass rate} and helping 90\% improve by at least 3 grade points.}
 \end{jobshort}
+
+%----------------------------------------------------------------------------------------
+%    PROJECTS
+%----------------------------------------------------------------------------------------
+\section{Selected Projects}
+
+\begin{joblong}{Clinical Document Intelligence}{Python, FastAPI, FHIR R4, ONNX, MLflow, Terraform, Azure}
+\item Turns ES/EN hospital discharge summaries and real Spanish clinical case reports into validated FHIR R4 resources and CIE-10-ES codes with verbatim \texttt{[start:end]} evidence grounding (250/250 CodiEsp dev docs valid).
+\item \textbf{2$\times$ exact micro F1} on 250 real CodiEsp notes (\textbf{20.0\% $\to$ 40.8\%}, paired bootstrap $p = 0.0000$) via hybrid BM25 + multilingual dense embeddings, ONNX cross-encoder, and constrained LLM candidate selection.
+\item Replaced synthetic calibration (0.445 OOD AUC, 79.76\% critical miss) with refitted \texttt{coder-v2} + stratified \textbf{Mondrian Conformal Risk Control} (\textbf{0.895 AUC}, 91.43\% coverage at $\alpha = 0.10$; \textbf{1.46\%} degraded critical miss with decoupled $\alpha_{\mathrm{crit}} = 0.0075$).
+\item Deployed FastAPI workbench on Azure Container Apps (Terraform, Helm/kind, API-key auth, rate limiting, EUR spend circuit breaker). \href{https://cdi-demo.calmstone-15cbb8f5.spaincentral.azurecontainerapps.io/}{Live demo} $|$ \href{https://github.com/gonzalo-cruz/clinical-doc-intelligence}{GitHub} $|$ \href{https://github.com/gonzalo-cruz/clinical-doc-intelligence/blob/main/paper/paper.pdf}{Paper (PDF)}.
+\end{joblong}
+
+\begin{joblong}{Iberian Supply Chain Disruption Control Tower}{Python, OR-Tools, LangGraph, Delta Lake, DuckDB, dbt, FastAPI}
+\item Closed-loop 72h B2B disruption digital twin across 18 Spain/Portugal hubs fed by five zero-key public APIs; enforces an import boundary so LLMs never execute optimization, carbon, or legal-threshold math.
+\item Two-speed time-expanded OR-Tools MILP exposes dual shadow prices and IIS conflicts while a PyMuPDF bbox-grounded LangGraph RAG unlocks Force Majeure waivers by proven EUR ROI (\textbf{+\texteuro{}64k} S1, \textbf{+\texteuro{}243.8k / 42.3$\times$} S4 rescue).
+\item Checkpointed time-travel forking at \texttt{evidence\_join} with zero SQL/RAG re-executions (\textbf{169.96 ms fork p95}); \textbf{100\% bbox citation faithfulness} across 1,174 spans (0 critical FN), 15/15 golden gates, and \textbf{6/6 chaos faults caught}.
+\item Hardened schema gate parsing after pre-fix ablation showed 32/52 (61.5\%) raw-JSON fallbacks on DeepSeek (post-fix: \textbf{0/52}, System 1 gate 39$\times$ faster p95). \href{https://github.com/gonzalo-cruz/control-tower}{GitHub}.
+\end{joblong}
+
+\begin{joblong}{TripAdvisor Restaurants Data Pipeline}{Python, Apache Airflow, PySpark, Kafka, FastAPI, React, Docker}
+\item Orchestrated a 5-task Airflow DAG over \textbf{1M+ rows} in 50k-row chunks (extract, clean, EDA, incremental PCA, Kafka streaming); PySpark ML KMeans with automatic K selection via silhouette scoring (K = 10--80).
+\item Built dual Spark Structured Streaming consumers and a FastAPI + React/Vite web app delivering cosine-similarity cluster search and live scoring over Server-Sent Events. \href{https://github.com/gonzalo-cruz/Tripadvisor-restaurants-pipeline}{GitHub}.
+\end{joblong}
+
+{\small \textbf{Additional projects:}
+\textbf{Neuro Tumor Board} \textit{(in build)} --- RANO 2.0 glioblastoma copilot (Orthanc DICOMweb, HAPI FHIR R4, MONAI, MAPIE conformal abstention, LangGraph) $\cdot$
+\textbf{Stroke Risk Prediction} --- Logistic regression at \textbf{0.88 recall / 0.84 AUC} on 5\% positive class (SMOTE, RFECV) $\cdot$
+\textbf{Bank Customer Churn} --- Hand-rolled Naive Bayes in R (\textbf{34.55\% vs 23.24\%} recall) $\cdot$
+\textbf{Forest Fire Spread} --- GAMs vs GLMs/OLS on zero-inflated data (\texttt{mgcv}).}
+
+%----------------------------------------------------------------------------------------
+%    EDUCATION
+%----------------------------------------------------------------------------------------
+\section{Education}
+\begin{jobshort}{B.S. Data Science \& Engineering --- URJC}{2024 -- 2027}
+{\small Final year (expected June 2027). Completed two academic years in one (2024--2025). Thesis: multimodal approximate nearest-neighbour search on PDASC. Coursework: ML, Distributed Systems, Deep Learning, HPC, Statistical Inference.}
+\end{jobshort}
+
+\begin{jobshort}{B.S. Telecommunications Engineering --- UC3M}{2020 -- 2023}
+{\small 120+ credits in Networking, Physics, and Signal Processing. Transferred to specialize in Data Science.}
+\end{jobshort}
+
+\noindent\textbf{Certificate of Advanced English (C2)} --- Cambridge Assessment\hfill{\small 2019}\par\vspace{2pt}
 
 %----------------------------------------------------------------------------------------
 %    SKILLS
 %----------------------------------------------------------------------------------------
 \section{Technical Skills}
 \begin{tabularx}{\linewidth}{@{}l X@{}}
-\textbf{Programming:}  & Python (Advanced), R, SQL, C \\
-\textbf{Data Science:} & Scikit-learn, PyTorch, TensorFlow, Pandas, NumPy, Hadoop, Spark, Matplotlib, Excel \\
-\textbf{Engineering:}  & Apache Airflow, Kafka, Docker, Git/GitHub, Linux (Bash), Claude Code (agentic coding) \\
-\textbf{Languages:}    & Spanish (Native), English (C2), German (B1), Chinese (HSK3) \\
+\textbf{Data Engineering:}   & Apache Airflow, Kafka, PySpark, Delta Lake, dbt, DuckDB, Polars, PostgreSQL, FastAPI, Docker \\
+\textbf{AI \& Modeling:}     & PyTorch, ONNX, scikit-learn, XGBoost, LangGraph, Conformal Risk, OR-Tools, MLflow, R/\texttt{mgcv} \\
+\textbf{Languages \& Infra:} & Python, SQL, R, C, Bash, Git/GitHub, Terraform, Azure, Linux \\
+\textbf{Spoken Languages:}   & Spanish (Native), English (C2), German (B1), Chinese (HSK3) \\
 \end{tabularx}
 
 \end{document}
