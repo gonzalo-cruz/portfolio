@@ -892,11 +892,11 @@
           note: "37,724 fields. Uniform α = 0.10 protects strata equally but leaves critical miss above strict safety budgets.",
         },
         {
-          name: "Decoupled Mondrian CRC (α_crit = 0.0075, α_non = 0.10)",
+          name: "Decoupled Mondrian CRC · α_crit 0.0075",
           miss: 1.46,
           review: 37.1,
           cov: "98.54% crit.",
-          note: "70/4,800 degraded critical misses (26.8% combined review). Holds 92.4% non-critical coverage and saves 31.0 pp vs uniform 0.0075.",
+          note: "70/4,800 degraded critical misses (α_non = 0.10, 26.8% combined review). Holds 92.4% non-critical coverage and saves 31.0 pp vs uniform 0.0075.",
         },
       ],
     },

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Gonzalo Cruz — Writing</title>
+    <link>https://gonzalo-cruz.github.io/portfolio/#writing</link>
+    <description>Engineering notes on clinical AI calibration, optimization solvers, data pipelines, and evaluation harnesses.</description>
+    <language>en</language>
+    <atom:link href="https://gonzalo-cruz.github.io/portfolio/writing/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Why plain conformal prediction hides critical clinical failures</title>
+      <link>https://gonzalo-cruz.github.io/portfolio/#writing/mondrian-conformal-clinical-coding</link>
+      <guid>https://gonzalo-cruz.github.io/portfolio/#writing/mondrian-conformal-clinical-coding</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0100</pubDate>
+      <description>Notes from shipping Clinical Document Intelligence v2: why marginal coverage fails on degraded hospital notes and how refitting on 150 real CodiEsp notes fixed an OOD collapse.</description>
+    </item>
+    <item>
+      <title>Why LLMs never touch the solver in Control Tower</title>
+      <link>https://gonzalo-cruz.github.io/portfolio/#writing/llms-never-do-optimization-math</link>
+      <guid>https://gonzalo-cruz.github.io/portfolio/#writing/llms-never-do-optimization-math</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0100</pubDate>
+      <description>Separating probabilistic extraction from deterministic OR-Tools math, fixing a 61.5% raw-JSON fallback failure, and forking checkpoints in 169 ms with zero recomputation.</description>
+    </item>
+  </channel>
+</rss>

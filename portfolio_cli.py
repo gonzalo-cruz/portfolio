@@ -8,26 +8,26 @@ python portfolio_cli.py
 Keys: [1-7] jump to section · [↑↓] scroll · [q] quit
 """
 
-from textual.app import App, ComposeResult
-from textual.binding import Binding
-from textual.containers import Vertical, ScrollableContainer
-from textual.widgets import Static, ListView, ListItem, Label, Footer
-
-from rich.text import Text
-from rich.table import Table
-from rich.rule import Rule
+from rich import box as rbox
 from rich.console import Group
 from rich.padding import Padding
-from rich import box as rbox
+from rich.rule import Rule
+from rich.table import Table
+from rich.text import Text
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import ScrollableContainer, Vertical
+from textual.widgets import Footer, Label, ListItem, ListView, Static
 
-# ── PALETTE ────────────────────────────────────────────────────────────────
+# ── PALETTE (Klein Blue + Acid + Chalk) ─────────────────────────────────────
 
-P  = "#7C3AED"   # purple accent
-M  = "#666666"   # muted
-W  = "#EAEAEA"   # white
-BG = "#0D0D0D"   # background
-BC = "#141414"   # card background
-BR = "#2A2A2A"   # border
+P = "#E6FF4C"   # acid highlight
+K = "#3B6EFF"   # lifted Klein accent for dark terminals
+M = "#8A94B0"   # muted
+W = "#F5F4EE"   # chalk white
+BG = "#001859"  # deep Klein background
+BC = "#00227D"  # sidebar Klein surface
+BR = "#1B3D99"  # subtle hairline
 
 NAV = [
     ("01", "About"),
@@ -46,25 +46,25 @@ SECTIONS = [name for _, name in NAV]
 def sh(num: str, title: str):
     """Section header with rule."""
     t = Text()
-    t.append(f" {num}  ", style=f"dim {M}")
+    t.append(f" {num}  ", style=f"bold {P}")
     t.append(title.upper(), style=f"bold {W}")
     return Group(t, Rule(style=BR))
 
 
 def entry(date: str, kind: str, title: str, org: str, desc: str) -> Text:
     t = Text()
-    t.append(f"\n  {date:<18}", style=f"dim {M}")
+    t.append(f"\n  {date:<18}", style=M)
     t.append(f"{kind}\n", style=P)
     t.append(f"  {title}\n", style=f"bold {W}")
-    t.append(f"  {org}\n", style=f"dim {M}")
-    t.append(f"  {desc}\n", style=f"dim {W}")
+    t.append(f"  {org}\n", style=M)
+    t.append(f"  {desc}\n", style=W)
     return t
 
 
 def cat_table(rows: list[tuple[str, str]]) -> Table:
     tbl = Table(box=None, show_header=False, padding=(0, 2), expand=False)
     tbl.add_column(style=W, width=22, no_wrap=True)
-    tbl.add_column(style=f"dim {M}")
+    tbl.add_column(style=M)
     for name, desc in rows:
         tbl.add_row(name, desc)
     return tbl
@@ -76,34 +76,26 @@ def render_about():
     parts = [sh("01", "About")]
 
     for body in [
-        "Building a machine learning system is mostly not about the model. "
-        "It's about making sure the data gets there reliably, that the pipeline doesn't break at 3am, "
-        "that the transformers you fit in development still make sense on the data you see in production. "
-        "That's the part I find genuinely interesting — and the part most people underinvest in.",
+        "Machine learning is mostly plumbing, and the model is rarely the hard part. "
+        "I build the pipelines, retrieval systems, and evaluation harnesses that keep "
+        "systems honest when they break.",
 
-        "Four years in Telecommunications Engineering gave me something unusual for a data scientist: "
-        "real fluency with the math. Not pattern-matching on formulas, but understanding why a convolution "
-        "is useful or what a Fourier transform is actually telling you. That foundation makes the jump into "
-        "ML engineering feel like a natural extension rather than a context switch.",
-
-        "I'm in my final year at URJC and running Datalab alongside coursework — a student association I "
-        "founded because collaborative, project-driven learning didn't exist yet. Most of what I've built "
-        "started as a question I couldn't answer from a lecture slide.",
+        "At Repsol I intern on the Data Intelligence Platform team; at URJC I am finishing "
+        "Data Science & Engineering (two academic years completed in one, thesis on "
+        "multimodal ANN search over PDASC). Before that, three years of telecommunications "
+        "engineering at UC3M and founding Datalab, URJC's first data science association.",
     ]:
-        t = Text(f"\n  {body}\n", style=f"dim {W}")
-        parts.append(t)
+        parts.append(Text(f"\n  {body}\n", style=W))
 
-    skills_lbl = Text("\n  SKILLS\n", style=f"bold {P}")
-    parts.append(skills_lbl)
+    parts.append(Text("\n  CORE STACK\n", style=f"bold {P}"))
 
     tbl = Table(box=None, show_header=False, padding=(0, 2), expand=False)
-    tbl.add_column(style=f"dim {M}", width=20, no_wrap=True)
-    tbl.add_column(style=f"dim {W}")
-    tbl.add_row("Data Engineering",  "Apache Airflow · Kafka · PySpark · Hadoop · HDFS · Docker")
-    tbl.add_row("ML / Modeling",     "scikit-learn · PyTorch · XGBoost · SMOTE · GAM/GLM · Time Series")
-    tbl.add_row("Languages & Tools", "Python · R · C · SQL · Bash · Excel")
-    tbl.add_row("HPC",               "OpenMP · MPI · CUDA")
-    tbl.add_row("Spoken",            "ES (Native) · EN (C2) · DE (B2) · ZH (HSK3)")
+    tbl.add_column(style=M, width=20, no_wrap=True)
+    tbl.add_column(style=W)
+    tbl.add_row("Data Engineering", "Airflow · Kafka · PySpark · Delta Lake · dbt · DuckDB · Polars")
+    tbl.add_row("AI & Modeling",    "PyTorch · ONNX · LangGraph · Conformal Prediction · OR-Tools · MLflow")
+    tbl.add_row("Languages & Infra","Python · SQL · R · C · Bash · Terraform · Azure · Docker")
+    tbl.add_row("Spoken",           "ES (Native) · EN (C2) · DE (B1) · ZH (HSK3)")
     parts.append(Padding(tbl, (0, 0, 1, 0)))
 
     return Group(*parts)
@@ -114,16 +106,16 @@ def render_education():
         sh("02", "Education"),
         entry("2024 — Present", "CURRENT",
               "B.S. Data Science & Engineering", "URJC · Madrid",
-              "Final year (exp. 2027). Two full academic years in one (2024–2025). "
+              "Final year (exp. June 2027). Two full academic years in one (2024–2025). "
               "Coursework: ML, Distributed Systems, Deep Learning, HPC, Statistical Inference."),
         Rule(style=BR),
-        entry("2019 — 2023", "TRANSFERRED",
+        entry("2020 — 2023", "TRANSFERRED",
               "B.S. Telecommunications Engineering", "UC3M · Madrid",
               "120+ credits in Networking, Physics, and Signal Processing. "
               "Transferred to specialize in Data Science. The math carries directly into ML engineering."),
         Rule(style=BR),
         entry("2019", "CERTIFICATION",
-              "Certificate of Advanced English — C2", "Cambridge Assessment",
+              "Certificate of Advanced English, C2", "Cambridge Assessment",
               "Highest level of the Cambridge English suite."),
     )
 
@@ -131,17 +123,20 @@ def render_education():
 def render_experience():
     return Group(
         sh("03", "Experience"),
-        entry("2025 — Present", "COMMUNITY  ★ FEATURED",
-              "Founder & President — Datalab", "URJC · Madrid",
-              "Founded the first data science student association at URJC. "
-              "Strategic roadmap, legal registration, community from zero. "
-              "Goal: make it easier for students to work on real problems together."),
+        entry("2026 — Present", "INTERNSHIP",
+              "Data Intelligence Platform Intern", "Repsol · Madrid Campus",
+              "Prácticas Talent Energy (Sep 2026 to Mar 2027). Production data pipelines, "
+              "orchestration, and platform infrastructure running alongside the final year."),
         Rule(style=BR),
-        entry("2020 — Present", "TEACHING · 5 YEARS",
+        entry("2025 — Present", "COMMUNITY",
+              "Founder & President, Datalab", "URJC · Madrid",
+              "Founded the first data science student association at URJC. "
+              "Strategic roadmap, legal registration, technical workshops, and collaborative projects."),
+        Rule(style=BR),
+        entry("2021 — 2026", "TEACHING · 5 YEARS",
               "Math & Physics Tutor", "Self-employed · Madrid",
-              "Five years tutoring high school students in mathematics and physics — "
-              "calculus, linear algebra, mechanics, electromagnetism. "
-              "Teaching this long forces you to explain things clearly."),
+              "Five years tutoring high school students in calculus, linear algebra, mechanics, "
+              "and electromagnetism (100% pass rate)."),
     )
 
 
@@ -149,31 +144,25 @@ def render_stack():
     parts = [sh("04", "Stack")]
 
     categories = [
-        ("Engineering", [
-            ("Apache Airflow",  "DAG orchestration; TaskFlow API — 2 pipeline projects"),
-            ("Apache Kafka",    "Event streaming, acks=all producers, sub-batch delivery"),
-            ("PySpark",         "DStreams windowed aggregation with inverse reduction"),
-            ("Hadoop / HDFS",   "MapReduce on 314MB+ datasets; YARN job submission"),
-            ("Docker / Compose","Containerized Hadoop clusters and Kafka brokers"),
-            ("pandas / NumPy",  "Chunked 1M+ row processing without OOM"),
+        ("Data Engineering", [
+            ("Airflow & dbt",     "TaskFlow DAG orchestration and lakehouse transformations"),
+            ("Kafka & PySpark",   "Streaming ingestion, Structured Streaming, DStreams invFunc"),
+            ("Delta Lake",        "Bronze → Gold lakehouse with schema quarantine"),
+            ("Polars & DuckDB",   "Chunked and in-process analytical pipelines"),
+            ("FastAPI & Docker",  "Production APIs, SSE streams, containerized clusters"),
         ]),
-        ("ML & Statistics", [
-            ("scikit-learn",    "Classification pipelines, RFECV, PCA, SMOTE"),
-            ("PyTorch",         "CNNs, LLM fine-tuning, custom training loops"),
-            ("XGBoost",         "Gradient boosting for churn and risk prediction"),
-            ("Time Series",     "SARIMA, forecasting, decomposition, stationarity"),
-            ("R / mgcv",        "GAMs, GLMs, Gamma/Inverse Gaussian, inference"),
-            ("From scratch",    "Naive Bayes, AdaBoost, K-NN — hand-rolled and benchmarked"),
+        ("AI & Modeling", [
+            ("Conformal Risk",    "Decoupled Mondrian CRC, online ACI, MAPIE abstention"),
+            ("LangGraph & RAG",   "Bbox-grounded PDF RAG, verifier/critic fail-closed loops"),
+            ("OR-Tools MILP",     "Time-expanded optimization, dual shadow prices, IIS conflicts"),
+            ("PyTorch & ONNX",    "Model serving, contextual cross-encoders, QLoRA"),
+            ("MLflow & R / mgcv", "Tracked evaluation gates, GAMs, GLMs, inference"),
         ]),
-        ("High Performance Computing", [
-            ("OpenMP", "Shared-memory parallelism, loop parallelization"),
-            ("MPI",    "Distributed-memory communication, collective operations"),
-            ("CUDA",   "GPU kernel programming, memory hierarchy, parallel reduction"),
-        ]),
-        ("Other", [
-            ("C",           "Systems programming, memory management, HPC coursework"),
-            ("Excel",       "Data analysis, pivot tables, advanced formulas"),
-            ("Claude Code", "Agentic coding, extended context engineering"),
+        ("Languages & Infra", [
+            ("Python & SQL",      "Primary engineering stack (uv, ruff, mypy, pytest)"),
+            ("Terraform & Azure", "Azure Container Apps, Helm/kind, CI eval gates"),
+            ("PostgreSQL",        "Checkpointed state, idempotent ledgers"),
+            ("R, C & Bash",       "Statistical modeling, STM32 firmware, automation"),
         ]),
     ]
 
@@ -188,84 +177,98 @@ def render_projects():
     parts = [sh("05", "Projects")]
 
     projects = [
-        ("01", "Data Engineering / MLOps", "TripAdvisor Restaurants Pipeline",
-         "★ FEATURED",
-         "Full-stack data system: Airflow DAG on 1M+ rows, PySpark ML KMeans with auto-K selection "
-         "(silhouette, K=10–80), dual Spark Structured Streaming consumers, FastAPI + React web app "
-         "with SSE live scoring.",
-         ["Airflow", "PySpark", "Kafka", "Spark Streaming", "FastAPI", "React", "Docker"],
-         "github.com/gonzalo-cruz/SD2-proyecto"),
+        ("01", "Clinical AI · FHIR R4", "Clinical Document Intelligence",
+         "2× F1 · 1.46% crit. miss",
+         "ES/EN hospital discharge summaries to validated FHIR R4 + CIE-10-ES codes with "
+         "decoupled Mondrian conformal risk control (α_crit = 0.0075, α_non = 0.10) behind "
+         "a live FastAPI workbench on Azure. 2× CodiEsp exact F1 (20.0% → 40.8%), 0.895 OOD AUC.",
+         ["Python", "FastAPI", "FHIR R4", "ONNX", "MLflow", "Terraform", "Azure"],
+         "github.com/gonzalo-cruz/clinical-doc-intelligence"),
 
-        ("02", "Streaming / Distributed", "Real-Time Hashtag Trending",
-         "O(slide interval) not O(window size)",
-         "PySpark DStreams with inverse reduction (invFunc). 5-min sliding window, 10s slides. "
-         "30× cheaper per update than naive full-window recomputation.",
-         ["PySpark", "DStreams", "Windowing", "Python"],
+        ("02", "Data Eng · Optimization · AI", "Iberian Supply Chain Control Tower",
+         "169 ms fork · 100% bbox",
+         "Closed-loop 72h disruption twin across 18 Iberian hubs. OR-Tools MILP exposes shadow "
+         "prices while bbox-grounded LangGraph RAG unlocks Force Majeure waivers by proven ROI. "
+         "15/15 golden gates, 6/6 chaos faults caught, 1,174/1,174 verified PDF spans.",
+         ["Python", "OR-Tools", "LangGraph", "Delta Lake", "DuckDB", "dbt", "FastAPI"],
+         "github.com/gonzalo-cruz/control-tower"),
+
+        ("03", "Clinical AI · In Build", "Neuro Tumor Board",
+         "RANO 2.0",
+         "Neuro-symbolic glioblastoma follow-up copilot over Orthanc DICOMweb and HAPI FHIR R4. "
+         "MONAI BraTS segmentation, MAPIE conformal abstention, Qwen2.5-3B QLoRA, and LangGraph debate.",
+         ["Python", "MONAI", "MAPIE", "LangGraph", "FHIR R4"],
+         "github.com/gonzalo-cruz"),
+
+        ("04", "Data Engineering / MLOps", "TripAdvisor Restaurants Pipeline",
+         "1M+ rows · Live SSE",
+         "Airflow DAG on 1M+ rows, PySpark ML KMeans with auto-K selection (silhouette, K=10–80), "
+         "dual Spark Structured Streaming consumers, and FastAPI + React web app over SSE.",
+         ["Airflow", "PySpark", "Kafka", "FastAPI", "React", "Docker"],
+         "github.com/gonzalo-cruz/Tripadvisor-restaurants-pipeline"),
+
+        ("05", "Streaming / Distributed", "Real-Time Hashtag Trending",
+         "O(slide interval)",
+         "PySpark DStreams with inverse reduction (invFunc) over a 5-min sliding window.",
+         ["PySpark", "DStreams", "Streaming"],
          "github.com/gonzalo-cruz/real-time-twitter-hashtag-analysis"),
 
-        ("03", "Data Engineering", "Hadoop Sentiment Analysis",
-         "314MB dataset · fully Dockerized cluster",
-         "AFINN-111 sentiment scoring via MapReduce on a Dockerized Hadoop cluster (HDFS + YARN). "
-         "Automated HDFS upload and job submission script.",
-         ["Hadoop", "MapReduce", "HDFS/YARN", "Docker Compose", "Python"],
+        ("06", "Data Engineering", "Hadoop Sentiment Analysis",
+         "314MB corpus",
+         "AFINN-111 sentiment scoring via MapReduce on a scratch-built Docker Compose Hadoop cluster.",
+         ["Hadoop", "MapReduce", "YARN", "Docker"],
          "github.com/gonzalo-cruz/Twitter-sentiment-analysis-hadoop"),
 
-        ("04", "Applied ML", "Stroke Risk Prediction",
+        ("07", "Applied ML", "Stroke Risk Prediction",
          "0.88 Recall · 0.84 AUC",
-         "Binary classification on heavily imbalanced medical data. Deliberately optimized for Recall. "
-         "SMOTE + RFECV + threshold tuning. Diagnosed RBF-SVM's failure mode (majority-class collapse).",
-         ["scikit-learn", "SMOTE", "RFECV", "SVM", "MLP", "Python"],
+         "Imbalanced binary classification (5,110 patients, ~5% positive) optimized for Recall.",
+         ["scikit-learn", "SMOTE", "SVM"],
          "github.com/gonzalo-cruz/Predictive-stroke-analysis"),
 
-        ("05", "ML from Scratch", "Bank Customer Churn",
-         "Manual NB: 34.55% Recall vs library 23.24%",
-         "XGBoost + hand-rolled Naive Bayes, AdaBoost, K-NN from math first principles. "
-         "The scratch implementation beat the library on Recall. K-Means segmentation before boosting.",
-         ["R", "XGBoost", "PCA", "K-Means", "AdaBoost"],
+        ("08", "ML from Scratch", "Bank Customer Churn",
+         "34.55% vs 23.24% Recall",
+         "Hand-rolled Naive Bayes, AdaBoost, and K-NN in base R benchmarked against libraries.",
+         ["R", "XGBoost", "PCA", "K-Means"],
          "github.com/gonzalo-cruz/Bank-customer-churn"),
 
-        ("06", "Statistical Modeling", "Forest Fire Prediction",
-         "GAMs found non-linearities invisible to OLS and GLMs",
-         "OLS → Gamma GLM → Inverse Gaussian GLM → GAMs with smoothing splines (mgcv). "
-         "GAMs revealed threshold effects for temperature and Drought Code that parametric models missed.",
-         ["R", "GAM", "GLM", "mgcv", "tidyverse"],
+        ("09", "Statistical Modeling", "Forest Fire Prediction",
+         "GAM > GLM / OLS",
+         "Burned-area modeling on zero-inflated, right-skewed meteorological data with R/mgcv.",
+         ["R", "GAM", "GLM", "mgcv"],
          "github.com/gonzalo-cruz/Forest-fires-prediction"),
 
-        ("07", "Embedded Systems", "Dual-Mode RC Robot",
-         "TIM2 capture · TIM3 PWM · USART2 Bluetooth",
-         "STM32 Nucleo-L152RE. Autonomous (ultrasonic, 3 distance thresholds) + Bluetooth RC mode. "
-         "Fully interrupt-driven C firmware with soft PWM braking.",
-         ["C", "STM32", "HAL", "PWM", "Bluetooth", "Embedded"],
+        ("10", "Embedded Systems", "Dual-Mode RC Robot",
+         "STM32 interrupt-driven",
+         "Autonomous ultrasonic avoidance + Android Bluetooth control (TIM2 capture, TIM3 PWM).",
+         ["C", "STM32", "PWM", "Bluetooth"],
          "github.com/gonzalo-cruz/RC-object-avoiding-robot"),
 
-        ("08", "Statistical Inference", "Whitehead Sample Size Analysis",
-         "Score Test vs Exact Binomial vs Wilcoxon at p=0.003",
-         "Whitehead (1983) unified theory: Fisher Information → Score Statistics → minimum sample n. "
-         "Monte Carlo validation of theoretical vs empirical Type I error rates.",
-         ["R", "MLE", "Score Test", "Monte Carlo", "R Markdown"],
+        ("11", "Statistical Inference", "Whitehead Sample Size Analysis",
+         "p0 = 0.003",
+         "Score Test vs Exact Binomial vs Wilcoxon validated via Monte Carlo simulation.",
+         ["R", "Score Test", "Monte Carlo"],
          "github.com/gonzalo-cruz/Whitehead-sample-size-IE"),
 
-        ("09", "Time Series / Forecasting", "Time Series Analysis with SARIMA",
-         "Kaggle competition · awarded",
-         "Box-Jenkins methodology on four structurally different series. "
-         "ADF/KPSS stationarity, ACF/PACF order selection, AIC/BIC grid search, residual diagnostics.",
-         ["Python", "SARIMA", "statsmodels", "pandas", "Kaggle"],
+        ("12", "Time Series", "Time Series Analysis with SARIMA",
+         "Kaggle awarded",
+         "Box-Jenkins forecasting across four series with grid search and Fourier terms.",
+         ["Python", "statsmodels", "SARIMA"],
          "github.com/gonzalo-cruz/time-series-analysis"),
     ]
 
     for num, cat, title, callout, desc, tags, url in projects:
         t = Text()
         t.append(f"\n  {num}  ", style=f"bold {P}")
-        t.append(f"{cat}\n", style=f"dim {M}")
+        t.append(f"{cat}\n", style=M)
         t.append(f"  {title}", style=f"bold {W}")
         if callout:
             t.append(f"  [{callout}]", style=P)
-        t.append(f"\n  {desc}\n", style=f"dim {W}")
+        t.append(f"\n  {desc}\n", style=W)
         t.append("  ")
         for tag in tags:
             t.append(f" {tag} ", style="reverse dim")
             t.append(" ")
-        t.append(f"\n  ↗  {url}\n", style=f"dim {P}")
+        t.append(f"\n  {url}\n", style=K)
         parts.append(t)
         parts.append(Rule(style=BR))
 
@@ -274,47 +277,43 @@ def render_projects():
 
 def render_now():
     cells = [
-        ("BUILDING",
-         "A quantitative study of whether Chinese, Spanish, and English online communities "
-         "express systematically different sentiment toward global tech products — with an explicit "
-         "methodology to separate genuine cultural difference from model bias. Fine-tuning XLM-RoBERTa "
-         "on 200k+ multilingual posts; back-translation controls, LLM zero-shot baselines, "
-         "per-language calibration."),
-        ("STUDYING",
-         "PyTorch from scratch — writing the training loop manually before touching the Trainer API. "
-         "Cross-lingual transfer, temperature scaling calibration, SentencePiece tokenization of Chinese "
-         "and how it interacts with sentiment predictions."),
-        ("LEARNING",
-         "Chinese — working towards HSK4. The NLP project and the language study are feeding "
-         "each other in ways that feel productive."),
-        ("SEEKING",
-         "Internship or junior role in data engineering or ML systems. "
-         "Based in Madrid, open to remote. Available immediately."),
+        ("REPSOL",
+         "Interning on the Data Intelligence Platform team. Real pipelines, real deadlines."),
+        ("TFG",
+         "Final-year thesis: approximate nearest-neighbour search over multimodal data on PDASC."),
+        ("CONTROL TOWER",
+         "Closed-loop MILP, legal RAG, and 2.5D war room over a Delta Lakehouse. v2.0 complete; public deploy next."),
+        ("NEURO TUMOR BOARD",
+         "Glioblastoma tumor board copilot under RANO 2.0: DICOMweb, FHIR R4, MONAI, conformal LightGBM, LangGraph."),
+        ("FINAL YEAR",
+         "Algorithms, irregular-domain data analysis, NoSQL databases, and visualization."),
+        ("CHINESE",
+         "Early mornings pushing toward HSK4."),
     ]
 
     parts = [sh("06", "Now")]
     for label, text in cells:
         t = Text()
         t.append(f"\n  {label}\n", style=f"bold {P}")
-        t.append(f"  {text}\n", style=f"dim {W}")
+        t.append(f"  {text}\n", style=W)
         parts.append(t)
 
-    parts.append(Text("\n  — Updated May 2026\n", style=f"dim {M}"))
+    parts.append(Text("\n  — Updated December 2026\n", style=M))
     return Group(*parts)
 
 
 def render_contact():
     t = Text()
-    t.append("\n  LET'S\n", style=f"bold {W}")
-    t.append("  TALK.\n\n", style=f"bold {P}")
+    t.append("\n  LET'S ", style=f"bold {W}")
+    t.append("TALK.\n\n", style=f"bold {P}")
     t.append(
-        "  Looking for internships, junior roles, or just interesting conversations\n"
-        "  about data engineering and ML systems. Based in Madrid, open to remote.\n\n",
-        style=f"dim {W}",
+        "  Graduating June 2027. Open to conversations about AI engineering,\n"
+        "  MLOps, data engineering, and FDE roles — Madrid or remote.\n\n",
+        style=W,
     )
 
     tbl = Table(box=None, show_header=False, padding=(0, 2), expand=False)
-    tbl.add_column(style=f"dim {M}", width=12, no_wrap=True)
+    tbl.add_column(style=M, width=12, no_wrap=True)
     tbl.add_column(style=W)
     tbl.add_row("Email",     "gonza.c.gomez03@gmail.com")
     tbl.add_row("GitHub",    "github.com/gonzalo-cruz")
@@ -338,18 +337,12 @@ RENDERERS = {
 # ── WIDGETS ────────────────────────────────────────────────────────────────
 
 class HeroPanel(Static):
-    """Left-panel hero: status, name, specs."""
+    """Left-panel hero: identity and quick facts."""
 
     def render(self):
-        status = Text()
-        status.append("GCG_001", style=f"dim {M}")
-        status.append("    ", style="")
-        status.append("● OPEN TO WORK", style=P)
-
         name = Text()
-        name.append("\nGONZALO\n", style=f"bold {W}")
-        name.append("CRUZ.", style=f"bold {P}")
-        name.append("█\n", style=f"{P} blink")
+        name.append("GONZALO\n", style=f"bold {W}")
+        name.append("CRUZ\n", style=f"bold {P}")
 
         tbl = Table(
             box=rbox.SIMPLE,
@@ -358,14 +351,14 @@ class HeroPanel(Static):
             border_style=BR,
             expand=True,
         )
-        tbl.add_column(style=f"dim {M}", no_wrap=True)
+        tbl.add_column(style=M, no_wrap=True)
         tbl.add_column(style=W, no_wrap=True)
         tbl.add_row("Location", "Madrid, ES")
-        tbl.add_row("Seeking",  "Internship")
+        tbl.add_row("Role",     "Repsol Intern")
         tbl.add_row("Degree",   "DS&E · URJC")
-        tbl.add_row("Avail.",   "Immediate")
+        tbl.add_row("Grad.",    "June 2027")
 
-        return Group(status, name, tbl)
+        return Group(name, tbl)
 
 
 # ── APP ────────────────────────────────────────────────────────────────────
@@ -374,19 +367,19 @@ class Portfolio(App):
     """Gonzalo Cruz — interactive portfolio CLI."""
 
     TITLE = "Gonzalo Cruz"
-    SUB_TITLE = "Data Science & Engineering"
+    SUB_TITLE = "Data & AI Engineer"
 
     CSS = """
     Screen {
         layout: horizontal;
-        background: #0D0D0D;
+        background: #001859;
     }
 
     #sidebar {
         width: 26;
         height: 100%;
-        background: #141414;
-        border-right: solid #2A2A2A;
+        background: #00227D;
+        border-right: solid #1B3D99;
         padding: 1 1;
     }
 
@@ -396,31 +389,31 @@ class Portfolio(App):
 
     #nav {
         height: auto;
-        background: #141414;
+        background: #00227D;
         border: none;
         margin-top: 1;
     }
 
     #nav > ListItem {
-        background: #141414;
-        color: #666666;
+        background: #00227D;
+        color: #8A94B0;
         padding: 0 1;
     }
 
     #nav > ListItem.--highlight {
-        background: #7C3AED;
-        color: #EAEAEA;
+        background: #E6FF4C;
+        color: #001859;
     }
 
     #nav > ListItem:hover {
-        background: #222222;
-        color: #EAEAEA;
+        background: #002FA7;
+        color: #F5F4EE;
     }
 
     #main {
         width: 1fr;
         height: 100%;
-        background: #0D0D0D;
+        background: #001859;
         padding: 1 3;
     }
 
@@ -429,9 +422,9 @@ class Portfolio(App):
     }
 
     Footer {
-        background: #141414;
-        border-top: solid #2A2A2A;
-        color: #555555;
+        background: #00227D;
+        border-top: solid #1B3D99;
+        color: #8A94B0;
         height: 1;
     }
     """
