@@ -1029,7 +1029,7 @@ def render_html(cv: dict[str, Any]) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,30..80,400..600;1,9..144,30..80,400..500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2">
 <style>$styles</style>
 $json_ld
 </head>
